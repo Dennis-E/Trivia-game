@@ -1,0 +1,243 @@
+import { transition } from '../game/game.ts';
+import { saveGame } from '../game/storage.ts';
+import type { Action, GameState } from '../game/types.ts';
+import type { AnswerField, Card, LocalizedText } from '../content/types.ts';
+import type { Content } from '../content/validate.ts';
+import { bilingual, label } from './text.ts';
+
+const colors = ['#ffc9c9', '#b9defa', '#bce6c8', '#ffe092', '#d5c3f5', '#ffcedf', '#a8e4e0', '#e3d3bd', '#dadfa5', '#f5bc95'];
+const positions = [[1, 2], [1, 3], [1, 4], [2, 5], [3, 5], [4, 5], [5, 4], [5, 3], [5, 2], [3, 1]] as const;
+
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, value = '', className = ''): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  element.className = className;
+  return element;
+}
+
+function text(tag: 'p' | 'h1' | 'h2' | 'strong', en: string, lv: string, className = ''): HTMLElement {
+  const element = node(tag, '', className);
+  element.append(label(en, lv));
+  return element;
+}
+
+export function showGame(root: HTMLElement, initial: GameState, content: Content, onRematch: (game: GameState) => void): void {
+  let game = initial;
+  let errorMessage = '';
+  const cardMap = new Map(content.cards.map(card => [card.id, card]));
+  const fullscreen = node('button', '', 'secondary');
+  fullscreen.type = 'button';
+  function updateFullscreen(): void {
+    fullscreen.replaceChildren(document.fullscreenElement ? label('Exit fullscreen', 'Iziet no pilnekrāna') : label('Fullscreen', 'Pilnekrāns'));
+  }
+  updateFullscreen();
+  document.addEventListener('fullscreenchange', updateFullscreen);
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else throw new Error('Fullscreen is unavailable.');
+    } catch (error) {
+      errorMessage = `Fullscreen unavailable: ${error instanceof Error ? error.message : String(error)}`;
+      const alert = root.querySelector<HTMLElement>('[role="alert"]');
+      if (alert) alert.replaceChildren(label(errorMessage, 'Pilnekrāns nav pieejams.'));
+    }
+  });
+
+  function act(action: Action, revision: number): void {
+    try {
+      const next = transition(game, action, revision);
+      saveGame(localStorage, next);
+      game = next;
+      errorMessage = '';
+      render();
+      const selector = game.phase === 'select' ? '.field-button:not(:disabled)' :
+        game.phase === 'wall' ? '.tile' : '.game-panel .primary';
+      root.querySelector<HTMLButtonElement>(selector)?.focus();
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : String(error);
+      const alert = root.querySelector<HTMLElement>('[role="alert"]');
+      if (alert) alert.replaceChildren(label(`Could not save or perform the action: ${errorMessage}`, `Neizdevās saglabāt vai izpildīt darbību: ${errorMessage}`));
+    }
+  }
+
+  function action(en: string, lv: string, event: Action, style = 'secondary'): HTMLButtonElement {
+    const element = node('button', '', style);
+    element.type = 'button';
+    element.append(label(en, lv));
+    const revision = game.revision;
+    element.addEventListener('click', () => act(event, revision));
+    return element;
+  }
+
+  function scores(): HTMLElement {
+    const list = node('div', '', 'score-list');
+    list.setAttribute('aria-label', 'Scores, punkti');
+    for (const [index, party] of game.parties.entries()) {
+      const item = node('div', '', 'score-item');
+      item.style.backgroundColor = colors[party.color ?? index] ?? colors[0] ?? '#fff';
+      item.append(node('strong', `${index + 1}. ${party.symbol ?? '✦'} ${party.name}`));
+      item.append(node('span', String(party.score + (game.card?.provisional[party.id] ?? 0)), 'score-number'));
+      list.append(item);
+    }
+    return list;
+  }
+
+  function answerInfo(field: AnswerField): HTMLElement {
+    const info = node('div', '', 'answer-info');
+    info.append(text('strong', 'Answer', 'Atbilde'), bilingual(field.solution));
+    for (const variant of field.variants) info.append(bilingual(variant));
+    if (field.fact) info.append(bilingual(field.fact));
+    for (const source of field.sources) {
+      const link = node('a');
+      link.append(label('Source ↗', 'Avots ↗'));
+      link.href = source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      info.append(link);
+    }
+    return info;
+  }
+
+  function wall(container: HTMLElement): void {
+    const chooser = game.parties[game.choice % game.parties.length];
+    if (!chooser) throw new Error('Choosing party not found.');
+    const round = Math.floor(game.choice / game.parties.length) + 1;
+    container.append(text('p', `Round ${round} of 3`, `Kārta ${round} no 3`, 'step'));
+    container.append(node('h1', `${chooser.symbol ?? '✦'} ${chooser.name}`));
+    container.append(text('p', 'Choose any open tile', 'Izvēlieties jebkuru brīvu lauciņu'));
+    const scroll = node('div', '', 'board-scroll');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('aria-label', 'Category board, kategoriju laukums');
+    const grid = node('div', '', 'board');
+    const corner = node('div', '', 'board-heading');
+    corner.append(label('Level', 'Līmenis'));
+    grid.append(corner);
+    for (const category of content.categories) {
+      const header = node('div', '', 'board-heading');
+      header.append(bilingual(category.name));
+      grid.append(header);
+    }
+    for (const difficulty of content.difficulties) {
+      const level = node('div', '', 'level-heading');
+      level.append(bilingual(difficulty.name));
+      grid.append(level);
+      for (const category of content.categories) {
+        const card = content.cards.find(item => item.categoryId === category.id && item.difficultyId === difficulty.id);
+        if (!card) throw new Error('Card position is missing.');
+        if (game.usedCards.includes(card.id)) {
+          const used = node('div', '✓', 'tile-used');
+          used.setAttribute('aria-label', `${category.name.en}, ${difficulty.name.en}, played; ${category.name.lv}, ${difficulty.name.lv}, izspēlēts`);
+          grid.append(used);
+        } else {
+          const tile = action('Choose', 'Izvēlēties', { type: 'choose-card', cardId: card.id, fields: card.fields.map(field => field.id) }, 'tile');
+          tile.setAttribute('aria-label', `${category.name.en}, ${difficulty.name.en}; ${category.name.lv}, ${difficulty.name.lv}`);
+          grid.append(tile);
+        }
+      }
+    }
+    scroll.append(grid);
+    container.append(scroll);
+  }
+
+  function activeCard(container: HTMLElement, card: Card): void {
+    const state = game.card;
+    if (!state) throw new Error('Card state is missing.');
+    const current = game.parties.find(party => party.id === state.current);
+    if (!current) throw new Error('Current party is missing.');
+    const category = content.categories.find(item => item.id === card.categoryId);
+    const difficulty = content.difficulties.find(item => item.id === card.difficultyId);
+    if (!category || !difficulty) throw new Error('Card label is missing.');
+    const heading = node('div', '', 'card-heading');
+    heading.append(bilingual(category.name), bilingual(difficulty.name));
+    container.append(heading);
+    if (game.phase === 'summary') container.append(text('p', 'Card complete', 'Kartīte izspēlēta', 'turn-banner'));
+    else {
+      const turn = text('p', 'Answering', 'Atbild', 'turn-banner');
+      turn.append(node('strong', ` ${current.symbol ?? '✦'} ${current.name}`));
+      container.append(turn);
+    }
+    const controls = node('div', '', 'card-controls');
+    const selected = card.fields.find(field => field.id === state.selectedField);
+    if (game.phase === 'select') controls.append(action('Pass and bank', 'Pasēt un saglabāt punktus', { type: 'pass' }));
+    else if (game.phase === 'revealed' && selected) {
+      controls.append(bilingual(selected.hint), answerInfo(selected));
+      controls.append(action('Correct', 'Pareizi', { type: 'judge', correct: true }, 'primary'));
+      controls.append(action('Incorrect', 'Nepareizi', { type: 'judge', correct: false }));
+    } else if (game.phase === 'summary') controls.append(action('Continue', 'Turpināt', { type: 'next-card' }, 'primary'));
+    container.append(controls);
+    const scroll = node('div', '', 'ring-scroll');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('aria-label', 'Question ring, jautājumu aplis');
+    const ring = node('div', '', 'answer-ring');
+    const prompt = node('h1', '', 'card-prompt');
+    prompt.append(bilingual(card.prompt));
+    ring.append(prompt);
+    for (const [index, field] of card.fields.entries()) {
+      const pos = positions[index];
+      if (!pos) throw new Error('Card position missing.');
+      const result = state.results[field.id];
+      const item = node('div', '', `answer-cell${result ? ' revealed' : ''}${state.selectedField === field.id ? ' selected' : ''}`);
+      item.style.gridRow = String(pos[0]);
+      item.style.gridColumn = String(pos[1]);
+      if (result) {
+        const ownerIndex = result.outcome === 'correct' ? game.parties.findIndex(party => party.id === result.partyId) : -1;
+        if (ownerIndex >= 0) {
+          const owner = game.parties[ownerIndex];
+          if (!owner) throw new Error('Answer owner missing.');
+          item.style.backgroundColor = colors[owner.color ?? ownerIndex] ?? colors[0] ?? '#fff';
+          item.append(node('strong', `${ownerIndex + 1}. ${owner.symbol ?? '✦'} ${owner.name}`));
+        } else {
+          item.append(text('strong', result.outcome === 'incorrect' ? 'Incorrect' : 'Previous answer',
+            result.outcome === 'incorrect' ? 'Nepareizi' : 'Iepriekšējā atbilde'));
+        }
+        item.append(bilingual(field.hint), bilingual(field.solution));
+      } else {
+        const tile = action('', '', { type: 'select-field', fieldId: field.id, kind: card.type }, 'field-button');
+        tile.replaceChildren(bilingual(field.hint));
+        tile.disabled = game.phase !== 'select';
+        item.append(tile);
+      }
+      ring.append(item);
+    }
+    scroll.append(ring);
+    container.append(scroll);
+  }
+
+  function render(): void {
+    root.replaceChildren();
+    const header = node('header', '', 'game-header');
+    header.append(node('h1', 'Best game ever'));
+    header.append(text('p', 'Content and translations are awaiting independent review.',
+      'Saturs un tulkojumi vēl gaida neatkarīgu pārbaudi.', 'content-warning'));
+    header.append(fullscreen, scores());
+    const panel = node('section', '', 'panel game-panel');
+    const alert = node('p', '', 'error');
+    alert.setAttribute('role', 'alert');
+    if (errorMessage) alert.append(label(errorMessage, errorMessage));
+    panel.append(alert);
+    if (game.phase === 'wall') wall(panel);
+    else if (game.phase === 'finished') {
+      const high = Math.max(...game.parties.map(party => party.score));
+      const winners = game.parties.filter(party => party.score === high);
+      panel.append(text('h1', 'Game over', 'Spēle galā'));
+      const winner = text('p', 'Winner(s)', 'Uzvarētāji', 'turn-banner');
+      winner.append(node('strong', winners.map(party => `${party.symbol ?? '✦'} ${party.name}`).join(' · ')));
+      panel.append(winner);
+      const rematch = node('button', '', 'primary');
+      rematch.type = 'button';
+      rematch.append(label('Rematch', 'Atkārtota spēle'));
+      rematch.addEventListener('click', () => {
+        document.removeEventListener('fullscreenchange', updateFullscreen);
+        onRematch(game);
+      });
+      panel.append(rematch);
+    } else {
+      const card = game.card && cardMap.get(game.card.cardId);
+      if (!card) throw new Error('Current card is unavailable.');
+      activeCard(panel, card);
+    }
+    root.append(header, panel);
+  }
+  render();
+}

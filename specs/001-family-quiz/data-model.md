@@ -8,10 +8,11 @@
 
 ## Content
 
-- Localized text: nonempty DE, EN and LV strings in fixed order.
+- Localized text: nonempty EN and LV strings in fixed order.
 - Category and difficulty: stable IDs, localized names; exactly six and five respectively.
 - Card: stable ID, category ID, difficulty ID, type, localized prompt and exactly ten fields.
-- Field: globally unique ID, localized hint and solution; open answers include localized accepted variants; true/false fields carry a boolean. Optional facts and links must be complete and verified.
+- Field: globally unique ID, localized hint and solution; open answers include localized accepted variants; true/false fields carry a boolean. Each field has one or more documented source URLs supporting its solution; sources may be shared across fields. Optional facts must be complete and verified.
+- Verification record: per field, record which source supports the answer, when the link was checked, and the outcome of independent fact and EN/LV meaning checks. Network access is needed only for verification or opening a source, never to continue play.
 - The 30 category/difficulty pairs must be unique and exhaustive.
 
 ## Game and transitions

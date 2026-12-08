@@ -1,2 +1,6 @@
 node_modules/
 dist/
+to-do.md
+build/
+*.log
+.env*

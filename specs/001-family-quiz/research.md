@@ -20,8 +20,8 @@
 
 ## Content
 
-- **Decision**: Stable IDs, separate three-language content, explicit answer variants and validation before release.
-- **Rationale**: Language-independent state and completeness checks; manual fact and translation verification remain necessary.
+- **Decision**: Stable IDs, separate English and Latvian content, explicit answer variants, source links per field and documented fact and translation checks before release.
+- **Rationale**: Language-independent state and completeness checks; source reachability, facts and equivalent translations also require separate verification.
 - **Alternative**: Generate translations at runtime; rejected by offline requirement.
 
 ## Deployment

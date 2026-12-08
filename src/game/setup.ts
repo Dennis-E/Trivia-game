@@ -26,6 +26,14 @@ export function shuffled<T>(items: readonly T[], random: () => number = Math.ran
   return result;
 }
 
+export function changeAvatar(current: string, used: readonly string[], avatars: readonly string[], random: () => number = Math.random): string {
+  const available = avatars.filter(avatar => avatar !== current && !used.includes(avatar));
+  if (!available.length) return current;
+  const choice = shuffled(available, random)[0];
+  if (!choice) throw new Error('No avatar available.');
+  return choice;
+}
+
 export function makeTeams(players: Player[], count: number, random: () => number = Math.random): Player[][] {
   if (!validTeamCounts(players.length).includes(count)) throw new Error('Invalid team count.');
   if (new Set(players.map(player => player.id)).size !== players.length ||

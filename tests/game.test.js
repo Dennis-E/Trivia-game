@@ -9,9 +9,30 @@ const step = (state, action) => transition(state, action, state.revision);
 const start = (mode = 'round-robin', count = 2) => step(createGame(parties(count), cards, mode), { type: 'choose-card', cardId: cards[0], fields });
 const answer = (state, field, correct) => {
   state = step(state, { type: 'select-field', fieldId: fields[field], kind: 'open' });
-  state = step(state, { type: 'reveal' });
   return step(state, { type: 'judge', correct });
 };
+
+test('a selected field reveals immediately and records its party once', () => {
+  let state = start();
+  state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'true-false' });
+  assert.equal(state.phase, 'revealed');
+  assert.equal(state.card.provisional.A, 0);
+  state = step(state, { type: 'judge', correct: true });
+  assert.deepEqual(state.card.results[fields[0]], { outcome: 'correct', partyId: 'A' });
+  assert.equal(state.card.current, 'B');
+  assert.throws(() => step(state, { type: 'judge', correct: true }));
+});
+
+test('incorrect answers keep earlier field ownership and advance to the next active party', () => {
+  let state = start('round-robin', 3);
+  state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'open' });
+  state = step(state, { type: 'judge', correct: true });
+  state = step(state, { type: 'select-field', fieldId: fields[1], kind: 'open' });
+  state = step(state, { type: 'judge', correct: false });
+  assert.equal(state.card.current, 'C');
+  assert.deepEqual(state.card.results[fields[0]], { outcome: 'correct', partyId: 'A' });
+  assert.deepEqual(state.card.results[fields[1]], { outcome: 'incorrect' });
+});
 
 test('round-robin: pass secures only the passing party, an error ends the card', () => {
   let state = start();
@@ -24,23 +45,13 @@ test('round-robin: pass secures only the passing party, an error ends the card',
   assert.deepEqual(state.parties.map(p => p.score), [0, 1]);
 });
 
-test('streak: next party continues the same card with remaining fields', () => {
-  let state = start('streak', 3);
-  for (let i = 0; i < 3; i++) {
-    state = answer(state, i, true);
-    if (i < 2) state = step(state, { type: 'continue-streak' });
-  }
-  state = step(state, { type: 'pass' });
-  assert.equal(state.card.current, 'B');
-  assert.equal(state.card.usedFields.length, 3);
-  for (let i = 3; i < 5; i++) {
-    state = answer(state, i, true);
-    state = step(state, { type: 'continue-streak' });
-  }
-  state = answer(state, 5, false);
+test('three parties continue the same card after a wrong answer', () => {
+  let state = start('round-robin', 3);
+  state = answer(state, 0, true);
+  state = answer(state, 1, false);
   assert.equal(state.card.current, 'C');
-  assert.equal(state.card.usedFields.length, 6);
-  assert.deepEqual(state.parties.map(p => p.score), [3, 0, 0]);
+  assert.deepEqual(state.card.active, ['A', 'C']);
+  assert.equal(state.card.usedFields.length, 2);
 });
 
 test('wrong tenth answer loses only current party points and banks remaining party once', () => {
@@ -62,8 +73,8 @@ test('a correct tenth answer banks all still-active provisional points', () => {
   assert.deepEqual(state.card.provisional, { A: 0, B: 0 });
 });
 
-test('three rounds maintain fixed choice order and consume distinct cards', () => {
-  for (const count of [3, 10]) {
+test('three rounds maintain fixed choice order and consume distinct cards for 2–10 parties', () => {
+  for (let count = 2; count <= 10; count++) {
     let state = createGame(parties(count), cards, 'round-robin');
     for (let i = 0; i < count * 3; i++) {
       state = step(state, { type: 'choose-card', cardId: cards[i], fields });
@@ -81,7 +92,6 @@ test('three rounds maintain fixed choice order and consume distinct cards', () =
 test('revealed answer cannot be passed or judged twice, including after serialization', () => {
   let state = start();
   state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'open' });
-  state = step(state, { type: 'reveal' });
   state = JSON.parse(JSON.stringify(state));
   assert.throws(() => step(state, { type: 'pass' }));
   state = step(state, { type: 'judge', correct: true });
@@ -99,11 +109,11 @@ test('a stale double pass cannot skip the next party', () => {
   assert.equal(state.card.current, 'B');
 });
 
-test('true/false is scored automatically and a single remaining party can continue', () => {
+test('true/false is judged manually and a single remaining party can continue', () => {
   let state = start();
   state = step(state, { type: 'pass' });
   state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'true-false' });
-  state = step(state, { type: 'answer-true-false', answer: true, solution: true });
+  state = step(state, { type: 'judge', correct: true });
   assert.equal(state.card.current, 'B');
   assert.equal(state.card.provisional.B, 1);
   state = step(state, { type: 'pass' });

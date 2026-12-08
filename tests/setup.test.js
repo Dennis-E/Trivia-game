@@ -1,8 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeTeams, shuffled, validTeamCounts } from '../src/game/setup.ts';
+import { changeAvatar, makeTeams, shuffled, validTeamCounts } from '../src/game/setup.ts';
 
 const players = count => Array.from({ length: count }, (_, i) => ({ id: `${i}`, name: `Player ${i}`, avatar: `avatar-${i}` }));
+
+test('avatar change excludes the current and occupied avatars', () => {
+  const avatars = ['fox', 'bear', 'owl', 'cat'];
+  assert.equal(changeAvatar('fox', ['bear', 'owl'], avatars), 'cat');
+  assert.equal(changeAvatar('fox', ['bear', 'owl', 'cat'], avatars), 'fox');
+  assert.ok(['owl', 'cat'].includes(changeAvatar('fox', ['bear'], avatars, () => 0)));
+});
 
 test('only team counts with at least two people per team are offered', () => {
   assert.deepEqual(validTeamCounts(2), []);
@@ -18,6 +25,31 @@ test('teams are balanced and every player is assigned exactly once', () => {
     assert.deepEqual(teams.flat().map(player => player.id).sort(), players(count).map(player => player.id).sort());
   }
   assert.throws(() => makeTeams(players(3), 2));
+});
+
+test('all offered team counts assign every player exactly once with balanced sizes', () => {
+  for (let count = 2; count <= 10; count++) {
+    for (const teamCount of validTeamCounts(count)) {
+      const teams = makeTeams(players(count), teamCount, () => 0.37);
+      assert.equal(teams.length, teamCount);
+      assert.ok(teams.every(team => team.length >= 2));
+      const sizes = teams.map(team => team.length);
+      assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+      assert.deepEqual(teams.flat().map(player => player.id).sort(), players(count).map(player => player.id).sort());
+    }
+  }
+});
+
+test('teams reject duplicate IDs or avatars and blank names', () => {
+  const duplicateId = players(4);
+  duplicateId[1].id = duplicateId[0].id;
+  assert.throws(() => makeTeams(duplicateId, 2));
+  const duplicateAvatar = players(4);
+  duplicateAvatar[1].avatar = duplicateAvatar[0].avatar;
+  assert.throws(() => makeTeams(duplicateAvatar, 2));
+  const blankName = players(4);
+  blankName[0].name = '  ';
+  assert.throws(() => makeTeams(blankName, 2));
 });
 
 test('shuffle returns a permutation without mutating its input', () => {

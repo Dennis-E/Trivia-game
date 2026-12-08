@@ -1,42 +1,6 @@
-export type Mode = 'round-robin' | 'streak';
-export type Phase = 'wall' | 'select' | 'open-selected' | 'open-revealed' | 'true-false' | 'streak-decision' | 'summary' | 'finished';
+import type { Action, CardState, GameState, Mode, Party } from './types.ts';
 
-export interface Party {
-  id: string;
-  name: string;
-  score: number;
-}
-
-export interface CardState {
-  cardId: string;
-  fields: string[];
-  usedFields: string[];
-  selectedField: string | null;
-  active: string[];
-  current: string;
-  provisional: Record<string, number>;
-}
-
-export interface GameState {
-  revision: number;
-  mode: Mode;
-  parties: Party[];
-  cardIds: string[];
-  usedCards: string[];
-  choice: number;
-  phase: Phase;
-  card: CardState | null;
-}
-
-export type Action =
-  | { type: 'choose-card'; cardId: string; fields: string[] }
-  | { type: 'select-field'; fieldId: string; kind: 'open' | 'true-false' }
-  | { type: 'reveal' }
-  | { type: 'judge'; correct: boolean }
-  | { type: 'answer-true-false'; answer: boolean; solution: boolean }
-  | { type: 'continue-streak' }
-  | { type: 'pass' }
-  | { type: 'next-card' };
+export type { Action, CardState, GameState, Mode, Party } from './types.ts';
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -47,8 +11,8 @@ export function createGame(parties: Party[], cardIds: string[], mode: Mode): Gam
   assert(new Set(parties.map(party => party.id)).size === parties.length, 'Party IDs must be unique.');
   assert(parties.every(party => party.id && party.name && party.score === 0), 'Parties need IDs, names and zero starting scores.');
   assert(cardIds.length === 30 && new Set(cardIds).size === 30 && cardIds.every(Boolean), 'The wall needs 30 unique card IDs.');
-  assert(mode === 'round-robin' || mode === 'streak', 'Invalid answer mode.');
-  return { revision: 0, mode, parties: structuredClone(parties), cardIds: [...cardIds], usedCards: [], choice: 0, phase: 'wall', card: null };
+  assert(mode === 'round-robin', 'Invalid answer mode.');
+  return { revision: 0, mode, parties: structuredClone(parties).map((party, index) => ({ ...party, color: index })), cardIds: [...cardIds], usedCards: [], choice: 0, phase: 'wall', card: null };
 }
 
 function nextActive(state: GameState, card: CardState): string {
@@ -81,6 +45,7 @@ function finishIfComplete(state: GameState, card: CardState): boolean {
 function score(state: GameState, card: CardState, correct: boolean): void {
   assert(card.selectedField !== null, 'No field selected.');
   card.usedFields.push(card.selectedField);
+  card.results[card.selectedField] = correct ? { outcome: 'correct', partyId: card.current } : { outcome: 'incorrect' };
   card.selectedField = null;
   if (correct) {
     const points = card.provisional[card.current];
@@ -91,12 +56,8 @@ function score(state: GameState, card: CardState, correct: boolean): void {
     card.active = card.active.filter(id => id !== card.current);
   }
   if (finishIfComplete(state, card)) return;
-  if (correct && state.mode === 'streak') {
-    state.phase = 'streak-decision';
-  } else {
-    card.current = nextActive(state, card);
-    state.phase = 'select';
-  }
+  card.current = nextActive(state, card);
+  state.phase = 'select';
 }
 
 export function transition(previous: GameState, action: Action, expectedRevision: number): GameState {
@@ -110,7 +71,7 @@ export function transition(previous: GameState, action: Action, expectedRevision
     assert(starter, 'Starting party not found.');
     state.usedCards.push(action.cardId);
     state.card = {
-      cardId: action.cardId, fields: [...action.fields], usedFields: [], selectedField: null,
+      cardId: action.cardId, fields: [...action.fields], usedFields: [], results: {}, selectedField: null,
       active: state.parties.map(party => party.id), current: starter,
       provisional: Object.fromEntries(state.parties.map(party => [party.id, 0]))
     };
@@ -126,26 +87,14 @@ export function transition(previous: GameState, action: Action, expectedRevision
       assert(state.phase === 'select', 'A field cannot be selected now.');
       assert(card.fields.includes(action.fieldId) && !card.usedFields.includes(action.fieldId), 'Field is unavailable.');
       card.selectedField = action.fieldId;
-      state.phase = action.kind === 'open' ? 'open-selected' : 'true-false';
-      break;
-    case 'reveal':
-      assert(state.phase === 'open-selected', 'An open answer cannot be revealed now.');
-      state.phase = 'open-revealed';
+      state.phase = 'revealed';
       break;
     case 'judge':
-      assert(state.phase === 'open-revealed', 'An open answer cannot be judged now.');
+      assert(state.phase === 'revealed', 'An answer cannot be judged now.');
       score(state, card, action.correct);
       break;
-    case 'answer-true-false':
-      assert(state.phase === 'true-false', 'A true/false answer cannot be judged now.');
-      score(state, card, action.answer === action.solution);
-      break;
-    case 'continue-streak':
-      assert(state.phase === 'streak-decision', 'The streak cannot continue now.');
-      state.phase = 'select';
-      break;
     case 'pass':
-      assert(state.phase === 'select' || state.phase === 'streak-decision', 'Passing is not allowed now.');
+      assert(state.phase === 'select', 'Passing is not allowed now.');
       bank(state, card, card.current);
       card.active = card.active.filter(id => id !== card.current);
       if (!finishIfComplete(state, card)) {
@@ -159,6 +108,8 @@ export function transition(previous: GameState, action: Action, expectedRevision
       state.card = null;
       state.phase = state.choice === state.parties.length * 3 ? 'finished' : 'wall';
       break;
+    default:
+      throw new Error('Unknown game action.');
   }
   state.revision++;
   return state;

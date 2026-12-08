@@ -1,4 +1,4 @@
-# Feature Specification: Quizrunde - dreisprachiges Familienquiz
+# Feature Specification: Quizrunde - zweisprachiges Familienquiz
 
 **Feature Branch**: Keine (Arbeitsverzeichnis ist kein Git-Repository)
 
@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Dreisprachiges, lokal spielbares Familienquiz mit gemeinsamem Bildschirm, drei Runden und 30 vollständigen Karten.
+**Input**: Englisch-lettisches, lokal spielbares Familienquiz mit gemeinsamem Bildschirm, drei Runden und 30 vollständigen Karten. Die spätere Änderung auf zwei Spielsprachen ersetzt die ursprüngliche Vorgabe mit Deutsch.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -44,16 +44,16 @@ Die Gruppe wählt freie Felder der Kategorienwand und spielt die zehn Hinweise e
 
 ### User Story 3 - Ohne Sprachwechsel gemeinsam spielen (Priority: P1)
 
-Deutsch-, englisch- und lettischsprachige Personen können gleichzeitig jede spielrelevante Information in ihrer Sprache lesen.
+Englisch- und lettischsprachige Personen können gleichzeitig jede spielrelevante Information in ihrer Sprache lesen.
 
-**Why this priority**: Gleichberechtigte Dreisprachigkeit ist Voraussetzung für das gemeinsame Spiel.
+**Why this priority**: Gleichberechtigte Zweisprachigkeit ist Voraussetzung für das gemeinsame Spiel.
 
 **Independent Test**: Eine vollständige Karte einschließlich Aktionen, Lösungen und Endstand mit englisch- und lettischsprachigen Personen ohne Sprachumschaltung durchspielen.
 
 **Acceptance Scenarios**:
 
-1. **Given** eine Karte mit zehn freien Hinweisen, **When** sie angezeigt wird, **Then** sind Aufgabe und Hinweise in DE / EN / LV sichtbar, ohne Lösungen vorzeitig zu verraten.
-2. **Given** eine offene Antwort in einer der drei Sprachen, **When** die Lösung angezeigt wird, **Then** können die Spielenden diese anhand aller akzeptierten Varianten als richtig oder falsch bewerten.
+1. **Given** eine Karte mit zehn freien Hinweisen, **When** sie angezeigt wird, **Then** sind Aufgabe und Hinweise in EN / LV sichtbar, ohne Lösungen vorzeitig zu verraten.
+2. **Given** eine offene Antwort auf Englisch oder Lettisch, **When** die Lösung angezeigt wird, **Then** können die Spielenden diese anhand aller akzeptierten Varianten als richtig oder falsch bewerten.
 3. **Given** eine Wahr/Falsch-Aussage, **When** eine Antwort vor der Auflösung gewählt wird, **Then** wird sie automatisch bewertet.
 
 ### User Story 4 - Unterbrechen, fortsetzen und erneut spielen (Priority: P2)
@@ -81,7 +81,7 @@ Die Familie spielt eine eigenständig gestaltete statische Anwendung auf Laptop,
 **Acceptance Scenarios**:
 
 1. **Given** die Kategorienwand, **When** sie vollständig ist, **Then** enthält sie sechs Kategorien mit jeweils fünf Schwierigkeitsstufen und eine Karte je Position.
-2. **Given** eine Karte, **When** ihr Inhalt geprüft wird, **Then** enthält sie genau zehn unterschiedliche Felder mit vollständigen Fassungen und gültigen Lösungen in allen drei Sprachen.
+2. **Given** eine Karte, **When** ihr Inhalt geprüft wird, **Then** enthält sie genau zehn unterschiedliche Felder mit vollständigen Fassungen und gültigen Lösungen auf Englisch und Lettisch.
 3. **Given** ein schmaler Bildschirm, **When** die Wand nicht vollständig hineinpasst, **Then** bleibt sie horizontal bedienbar und Kategorien und Stufen bleiben zugeordnet.
 
 ### Edge Cases
@@ -93,6 +93,18 @@ Die Familie spielt eine eigenständig gestaltete statische Anwendung auf Laptop,
 - Bereits verbrauchte Wandfelder behalten ihren Platz als ruhige leere Position und können auch nach Neuladen nicht geöffnet werden.
 - Speicherfehler oder beschädigte gespeicherte Daten werden ausdrücklich angezeigt; sie dürfen nicht als erfolgreiche Speicherung dargestellt werden.
 
+### Verbindliche Akzeptanzfälle
+
+- **A - Runden und Kartenwahlen**: Drei Teams spielen genau neun Karten; jedes Team wählt und beginnt genau dreimal. Zehn Einzelpersonen spielen 30 unterschiedliche Karten.
+- **B - Freie Wandwahl**: Team A darf zuerst Sport auf der höchsten Stufe wählen. Nach Kartenende ist ausschließlich dieses Feld verbraucht; es lässt sich weder mit Maus noch Tastatur oder nach einem Reload erneut öffnen.
+- **C - Reihum**: A trifft, B trifft, A trifft, B passt, A antwortet falsch. B hat einen gesicherten Punkt, A null. Die Karte endet, obwohl Felder übrig sind.
+- **D - Serie**: A trifft dreimal und sichert. B erhält dieselbe Karte mit sieben freien Feldern, trifft zweimal und scheitert beim dritten Versuch. A behält drei Punkte, B erhält null; bei einem dritten Team erhält C dieselbe Karte mit vier freien Feldern.
+- **E - Zehntes Feld**: A und B haben vorläufige Punkte. A beantwortet das letzte Feld falsch und verliert nur die eigenen vorläufigen Kartenpunkte. Bs vorläufige Punkte werden automatisch genau einmal gesichert.
+- **F - Alle passen**: Alle Parteien passen sofort. Die Karte endet ohne neue Punkte, das Wandfeld ist verbraucht und die nächste Partei darf eine neue Karte wählen.
+- **G - Reload während Bewertung**: Nach „Lösung zeigen“ und vor der Bewertung lädt die Gruppe neu. Dieselbe Lösung und Bewertungsmöglichkeit erscheinen wieder. Nach dem Bewerten führt ein weiterer Reload zu keiner zweiten Gutschrift.
+- **H - Zwei Sprachen**: Eine englischsprachige und eine lettischsprachige Person können dieselbe Partie vollständig am selben Gerät spielen und jede Aufgabe, jeden Hinweis, jede Lösung und jede erforderliche Aktion in ihrer Sprache lesen, ohne die Ansicht für die andere Person umzustellen.
+- **I - Gleiche Punkte und Gleichstand**: Eine richtige Antwort auf der niedrigsten und auf der höchsten Stufe ergibt jeweils einen vorläufigen Punkt. Bei gleichem höchstem Gesamtstand zeigt die Anwendung alle Gewinner an.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -102,32 +114,33 @@ Die Familie spielt eine eigenständig gestaltete statische Anwendung auf Laptop,
 - **FR-003**: Die Anwendung MUSS eine zufällige, sichtbare und für die Partie feste Reihenfolge der Parteien auslosen.
 - **FR-004**: Eine Kartenwahl bezeichnet die Auswahl eines freien Wandfelds durch die nächste Partei. Ein Antwortzug bezeichnet die Gelegenheit einer aktiven Partei, auf der aktuellen Karte zu antworten oder zu passen. Eine Runde umfasst genau eine Kartenwahl jeder Partei in der festen Reihenfolge.
 - **FR-005**: Eine Partie MUSS genau drei vollständige Runden umfassen. Die wählende Partei beginnt die gewählte Karte; spätere Kartenwahlen folgen ausschließlich der festen Reihenfolge.
-- **FR-006**: Die Wand MUSS die Kategorien Musik, Film & Serien, Sport, Rund um die Welt, Alltag & Wissenschaft und Essen & Trinken sowie fünf aufsteigende, dreisprachig benannte Schwierigkeitsstufen mit je einem Feld pro Kombination zeigen. Jedes freie Feld ist von Anfang an wählbar.
+- **FR-006**: Die Wand MUSS die Kategorien Musik, Film & Serien, Sport, Rund um die Welt, Alltag & Wissenschaft und Essen & Trinken sowie fünf aufsteigende Schwierigkeitsstufen mit je einem Feld pro Kombination zeigen. Kategorien und Stufen sind auf Englisch und Lettisch benannt. Die Stufen heißen in aufsteigender Reihenfolge „Warm-up / Iesildīšanās“, „Nice and easy / Pa spēkam“, „Brain teaser / Prāta mežģis“, „Tough nut / Ciets rieksts“ und „Quiz masters / Erudītu izaicinājums“. Jedes freie Feld ist von Anfang an wählbar.
 - **FR-007**: Ein gespieltes Wandfeld MUSS bis zum Ende der Partie einmalig verbraucht bleiben, ohne andere Positionen oder Zustände zu verändern.
 - **FR-008**: Jede Karte MUSS eine gemeinsame Aufgabe und genau zehn unterschiedliche Hinweise mit zunächst verborgenen Lösungen enthalten. Gewertete Felder bleiben an ihrer Position aufgedeckt und sind verbraucht.
-- **FR-009**: Offene Antworten dürfen in jeder der drei Sprachen gegeben werden; nach Lösungsanzeige bewertet die Gruppe anhand der angezeigten akzeptierten Varianten manuell. Wahr/Falsch-Antworten werden vor der Auflösung gewählt und automatisch bewertet.
+- **FR-009**: Offene Antworten dürfen auf Englisch oder Lettisch gegeben werden; nach Lösungsanzeige bewertet die Gruppe anhand der angezeigten akzeptierten Varianten manuell. Wahr/Falsch-Antworten werden vor der Auflösung gewählt und automatisch bewertet.
 - **FR-010**: Richtige Antworten ergeben unabhängig von der Schwierigkeit genau einen vorläufigen Kartenpunkt für die antwortende Partei. Gesicherte und vorläufige Punkte jeder Partei sind getrennt sichtbar.
 - **FR-011**: Freiwilliges Passen vor einem neuen Versuch sichert die eigenen vorläufigen Punkte genau einmal und beendet die eigene Teilnahme an der Karte; Passen mit null Punkten ist zulässig. Eine falsche Antwort verwirft ausschließlich die eigenen vorläufigen Kartenpunkte und beendet die Teilnahme.
 - **FR-012**: Im Reihum-Modus folgt auf eine richtige Antwort die nächste aktive Partei zyklisch; eine allein verbleibende Partei darf fortfahren.
 - **FR-013**: Im Serienmodus darf eine Partei nach jeder richtigen Antwort weiterspielen oder sichern und ausscheiden. Nach Ausscheiden spielt die nächste aktive Partei dieselbe Karte mit den verbleibenden Feldern.
 - **FR-014**: Eine Karte endet ausschließlich nach zehn gewerteten Feldern oder wenn keine Partei mehr aktiv ist. Nach Bewertung des zehnten Felds werden alle noch offenen Punkte aktiver Parteien genau einmal gesichert.
 - **FR-015**: Nach jeder Karte MUSS eine Zusammenfassung und anschließend die nächste Wahl beziehungsweise der Endstand angezeigt werden. Ungespielte Lösungen dürfen optional ohne Wertung gezeigt werden. Alle Parteien mit dem höchsten Endstand gewinnen gemeinsam.
-- **FR-016**: Einstieg, Regeln, Aufstellung, Kategorien, Schwierigkeitsnamen, Aufgaben, Hinweise, Lösungen, Varianten, Zusatzwissen, Aktionen, Status und Endstand MÜSSEN gleichzeitig auf Deutsch, Englisch und Lettisch lesbar sein. Eigennamen und identische Zahlen dürfen bei klarer Zuordnung einmal erscheinen. Übersetzungen dürfen die Lösung nicht verraten.
-- **FR-017**: Die Anwendung MUSS 30 vollständige, eigenständig formulierte Karten mit je zehn Feldern und vollständigen drei Sprachfassungen enthalten, einschließlich Zuordnungs-/Kurzantwort- und Wahr/Falsch-Karten. Zeitabhängige Aussagen nennen ihren Bezugsstand. Zusatzwissen ist optional, dreisprachig und mit passender erreichbarer Quelle; es darf den nächsten Zug nicht blockieren.
+- **FR-016**: Einstieg, Regeln, Aufstellung, Kategorien, Schwierigkeitsnamen, Aufgaben, Hinweise, Lösungen, Varianten, Zusatzwissen, Aktionen, Status und Endstand MÜSSEN gleichzeitig auf Englisch und Lettisch in der Reihenfolge EN / LV lesbar sein. Deutsch ist keine Spielsprache. Eigennamen und identische Zahlen dürfen bei klarer Zuordnung einmal erscheinen. Übersetzungen dürfen die Lösung nicht verraten.
+- **FR-017**: Die Anwendung MUSS 30 vollständige, eigenständig formulierte Karten mit je zehn Feldern und vollständigen englischen und lettischen Sprachfassungen enthalten, einschließlich Zuordnungs-/Kurzantwort- und Wahr/Falsch-Karten. Zeitabhängige Aussagen nennen ihren Bezugsstand. Zusatzwissen ist optional, zweisprachig und mit passender erreichbarer Quelle; es darf den nächsten Zug nicht blockieren.
 - **FR-018**: Inhalte MÜSSEN stabile Kennungen haben und getrennt von Spielzustand und Anzeigetexten geführt werden. Eine Validierung MUSS 30 eindeutige Wandpositionen, zehn Felder je Karte, eindeutige IDs, gültige Lösungen und nichtleere vollständige Sprachfassungen prüfen.
 - **FR-019**: Die Anwendung MUSS mit Touch und Tastatur auf gemeinsamem Bildschirm und schmalem Smartphone bedienbar sein; Zustand, Auswahl und Punkte dürfen nicht ausschließlich durch Farbe erkennbar sein.
 - **FR-020**: Nach jeder verbindlichen Aktion MUSS die Partie lokal gespeichert werden. Fortsetzen stellt Wand, Runde, Reihenfolge, Karte, Feld, Bewertungsphase und Punkte wieder her; wiederholte Eingaben oder Neuladen dürfen weder doppelt punkten noch Züge überspringen.
 - **FR-021**: Nach dem Endstand MUSS eine Revanche Namen und Avatare übernehmen und die Partie einschließlich Punkten und Wand zurücksetzen.
 - **FR-022**: Die Anwendung MUSS ohne Backend, Anmeldung, API-Schlüssel oder Übersetzungsdienst während der Partie funktionieren und als statische Website auch unter einem GitLab-Pages-Projekt-Unterpfad betreibbar sein.
 - **FR-023**: Eine Anleitung MUSS lokale Entwicklung, Regeltests, Inhaltsvalidierung, Produktionsbuild und Veröffentlichung beschreiben; eine tatsächliche Veröffentlichung ist ausgeschlossen.
+- **FR-024**: Vor Veröffentlichung MÜSSEN für jedes Feld Antwort und akzeptierte Varianten anhand geeigneter, erreichbarer Quellen geprüft und die Quellen dokumentiert werden; eine Quelle darf mehrere Felder einer Karte belegen. Jede Feldlösung MUSS nach ihrer Auflösung einen passenden Quellenlink anbieten. Die englischen und lettischen Fassungen MÜSSEN gesondert auf Bedeutungsgleichheit und Verständlichkeit geprüft werden. Der nächste Zug und das Spiel selbst dürfen nicht vom Öffnen einer Quelle oder von Internetzugang abhängen.
 
 ### Key Entities
 
 - **Person**: Name und Avatar; gehört im Teammodus genau einem Team an.
 - **Partei**: Einzelperson oder Team mit Namen, Symbol, Mitgliedern und gesichertem Punktestand.
 - **Partie**: Modus, feste Reihenfolge, Runde, Kartenwahl, verbrauchte Wandfelder und Fortsetzungszustand.
-- **Karte**: Eindeutige Kategorie-/Stufenkombination, dreisprachige Aufgabe, Typ und zehn Felder.
-- **Feld**: Stabile ID, dreisprachiger Hinweis, Lösung und gegebenenfalls Varianten und Zusatzwissen.
+- **Karte**: Eindeutige Kategorie-/Stufenkombination, englische und lettische Aufgabe, Typ und zehn Felder.
+- **Feld**: Stabile ID, englischer und lettischer Hinweis, Lösung und gegebenenfalls Varianten und Zusatzwissen.
 - **Kartenstand**: Aktive Parteien, jeweilige vorläufige Punkte, aktueller Antwortzug und Bewertungsphase.
 
 ## Success Criteria *(mandatory)*
@@ -135,11 +148,12 @@ Die Familie spielt eine eigenständig gestaltete statische Anwendung auf Laptop,
 ### Measurable Outcomes
 
 - **SC-001**: Drei Parteien wählen und beginnen in einer vollständigen Partie jeweils drei Karten; bei zehn Einzelpersonen werden alle 30 Wandfelder genau einmal gespielt.
-- **SC-002**: Alle neun verbindlichen Akzeptanzfälle A bis I des Auftrags bestehen, einschließlich Wiederaufnahme zwischen Lösungsanzeige und Bewertung.
-- **SC-003**: Alle 30 Karten und 300 Felder bestehen die strukturelle und dreisprachige Inhaltsprüfung ohne leere Texte oder Platzhalter.
-- **SC-004**: Deutsch-, englisch- und lettischsprachige Personen können jede erforderliche Aktion und jeden Karteninhalt ohne Sprachumschaltung lesen.
-- **SC-005**: Bei einem Test auf Laptop-/Fernseheransicht und einem schmalen Smartphone bleiben alle zehn Felder einer dreisprachigen Karte lesbar und bedienbar.
+- **SC-002**: Alle neun oben dokumentierten verbindlichen Akzeptanzfälle A bis I bestehen, einschließlich Wiederaufnahme zwischen Lösungsanzeige und Bewertung.
+- **SC-003**: Alle 30 Karten und 300 Felder bestehen die strukturelle und zweisprachige Inhaltsprüfung ohne leere Texte oder Platzhalter.
+- **SC-004**: Englisch- und lettischsprachige Personen können jede erforderliche Aktion und jeden Karteninhalt ohne Sprachumschaltung lesen.
+- **SC-005**: Bei einem Test auf Laptop-/Fernseheransicht und einem schmalen Smartphone bleiben alle zehn Felder einer zweisprachigen Karte lesbar und bedienbar.
 - **SC-006**: Nach jedem getesteten Neuladen bleibt der zuletzt bestätigte Spielstand erhalten, ohne doppelte Punkte oder übersprungene Züge.
+- **SC-007**: Für alle 300 Felder sind Quellen und durchgeführte Fakten- und Übersetzungsprüfungen dokumentiert; alle Quellenlinks waren bei der Prüfung erreichbar und belegen die jeweilige Lösung.
 
 ## Assumptions
 

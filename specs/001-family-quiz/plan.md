@@ -4,7 +4,7 @@
 
 ## Summary
 
-Build a static, trilingual shared-screen quiz with a deterministic rules engine, locally persisted state and independently authored, validated content. Start with an end-to-end slice, then finish the wall, content, translations, recovery, results and Pages build.
+Build a static, English-Latvian shared-screen quiz with a deterministic rules engine, locally persisted state and independently authored, validated content. Start with an end-to-end slice, then finish the wall, content, translations, recovery, results and Pages build.
 
 ## Technical Context
 
@@ -14,17 +14,17 @@ Build a static, trilingual shared-screen quiz with a deterministic rules engine,
 
 **Storage**: Browser localStorage, versioned state
 
-**Testing**: Automated rule and content validation; browser walkthrough at wide and narrow sizes
+**Testing**: Node.js test runner with JavaScript test files; automated rule and content validation; documented source and EN/LV review; browser walkthrough at wide and narrow sizes
 
 **Target Platform**: Modern desktop and mobile browsers
 
 **Project Type**: Static client-side web application
 
-**Performance Goals**: All ten fields and three languages remain readable and responsive to input
+**Performance Goals**: All ten fields and both languages remain readable and responsive to input
 
 **Constraints**: No backend, account, API key or runtime translation service; project subpath compatible
 
-**Scale/Scope**: 2–10 people; 30 cards, 300 fields, 3 languages, exactly three rounds
+**Scale/Scope**: 2–10 people; 30 cards, 300 fields, English and Latvian, exactly three rounds
 
 ## Constitution Check
 
@@ -60,6 +60,8 @@ vite.config.ts
 ```
 
 **Structure Decision**: One static client; keep game rules and content independent of the UI.
+
+**Implementation order**: Test and complete the core card transitions for both answer modes before connecting the setup, wall and card screens into the first vertical slice. Extend acceptance coverage and the full wall afterward.
 
 ## Complexity Tracking
 

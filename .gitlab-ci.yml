@@ -1,0 +1,13 @@
+pages:
+  image: node:24
+  script:
+    - npm ci
+    - npm run build
+  pages:
+    publish: dist
+  artifacts:
+    paths:
+      - dist
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

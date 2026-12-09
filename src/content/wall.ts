@@ -49,6 +49,7 @@ export function selectCatalogWall(catalog: QuestionCatalog, random: () => number
       id: field.id, hint: field.hint, solution: field.solution, variants: field.variants,
       sources: field.sources.map(source => source.url),
       ...(field.fact === undefined ? {} : { fact: field.fact }),
+      ...(field.image === undefined ? {} : { image: field.image }),
     };
   }
   const cards: Card[] = selectedCategories.flatMap(category => catalog.difficulties.map(difficulty => {

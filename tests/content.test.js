@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import { catalogReviewBinding, effectiveReviewState, validateCatalog, validateContent, validateFieldReview } from '../src/content/validate.ts';
 
 const localized = text => ({ en: `EN ${text}`, lv: `LV ${text}` });
+const imageFixture = () => ({
+  asset: 'a123.webp',
+  description: localized('image description'),
+  provenance: {
+    creator: 'Fixture creator',
+    sourceUrl: 'https://example.org/image',
+    license: 'CC0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    attribution: 'Fixture image',
+    modifications: 'None',
+    evidence: 'Fixture source identifies the licence',
+    sha256: 'a'.repeat(64),
+  },
+});
 function fixture() {
   const categories = Array.from({ length: 6 }, (_, i) => ({ id: `c${i}`, name: localized(`category ${i}`) }));
   const difficulties = Array.from({ length: 5 }, (_, i) => ({ id: `d${i}`, name: localized(`difficulty ${i}`) }));
@@ -66,6 +80,35 @@ test('rejects repeated hints in a card and invalid localized answer variants', (
   const errors = validateContent(content);
   assert.ok(errors.some(error => error.includes('repeated hint')));
   assert.ok(errors.some(error => error.includes('variant')));
+});
+
+test('validates optional picture metadata on catalog and selected fields', () => {
+  const content = fixture();
+  content.cards[0].fields[0].image = imageFixture();
+  assert.deepEqual(validateContent(content), []);
+  const catalog = catalogFixture();
+  catalog.fields[0].image = imageFixture();
+  assert.deepEqual(validateCatalog(catalog), []);
+  const invalid = [
+    image => { image.asset = '../secret.webp'; },
+    image => { image.asset = 'https://example.org/image.png'; },
+    image => { image.asset = 'answer.svg'; },
+    image => { image.description.lv = ''; },
+    image => { image.provenance.creator = ''; },
+    image => { image.provenance.sourceUrl = 'javascript:alert(1)'; },
+    image => { image.provenance.licenseUrl = 'file:///license'; },
+    image => { image.provenance.modifications = ''; },
+    image => { image.provenance.sha256 = 'invalid'; },
+    image => { delete image.provenance.evidence; },
+  ];
+  for (const change of invalid) {
+    const image = imageFixture();
+    change(image);
+    content.cards[0].fields[0].image = image;
+    catalog.fields[0].image = image;
+    assert.ok(validateContent(content).some(error => error.includes('image')), JSON.stringify(image));
+    assert.ok(validateCatalog(catalog).some(error => error.includes('image')), JSON.stringify(image));
+  }
 });
 
 function catalogFixture() {
@@ -159,6 +202,30 @@ test('review bindings detect changes to each substantive field and card property
     assert.ok(validateFieldReview(catalog, catalog.fields[0], '2026-01-02')
       .some(error => error.includes('binding')));
   }
+});
+
+test('picture changes invalidate approvals without changing old text-only bindings', () => {
+  const catalog = catalogFixture();
+  const field = catalog.fields[0];
+  const original = field.review.contentBinding;
+  assert.equal(catalogReviewBinding(catalog, field), original);
+  field.image = imageFixture();
+  assert.ok(validateFieldReview(catalog, field, '2026-01-02').some(error => error.includes('binding')));
+  field.review.contentBinding = catalogReviewBinding(catalog, field);
+  assert.deepEqual(validateFieldReview(catalog, field, '2026-01-02'), []);
+  for (const change of [
+    image => { image.asset = 'b234.webp'; },
+    image => { image.description.en = 'Different description'; },
+    image => { image.provenance.creator = 'Another creator'; },
+    image => { image.provenance.sha256 = 'b'.repeat(64); },
+  ]) {
+    const previous = structuredClone(field.image);
+    change(field.image);
+    assert.ok(validateFieldReview(catalog, field, '2026-01-02').some(error => error.includes('binding')));
+    field.image = previous;
+  }
+  delete field.image;
+  assert.equal(catalogReviewBinding(catalog, field), original);
 });
 
 test('draft or structurally incomplete records do not become approved', () => {

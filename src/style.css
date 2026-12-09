@@ -17,6 +17,7 @@ p { margin: 3px 0; }
 .panel { background: #fffaf0; color: #182b3d; border-radius: 12px; padding: 6px; min-height: 0; }
 .arena-content > .panel, .game-view > .panel { flex: 1; }
 .bilingual { display: grid; gap: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .bilingual > span { font-size: 1em; font-weight: inherit; }
 .flag { display: inline-block; width: 20px; height: 10px; background-size: 100% 100%; vertical-align: middle; }
 .flag-en { background-image: url('./assets/flag-gb.svg'); }
@@ -70,6 +71,19 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3
 .answer-cell.revealed { padding: 3px; color: #18202a; line-height: 1.05; font-weight: 400; text-align: left; }
 .field-button { display: block; width: 100%; height: 100%; min-height: 0; padding: 3px; background: transparent; color: #182b3d; text-align: left; line-height: 1.05; }
 .field-button:disabled { opacity: 1; }
+.picture-field { display: flex; min-height: 0; }
+.picture-field .field-button { flex: 1; width: auto; overflow-wrap: anywhere; }
+.picture-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 42%; min-width: 0; min-height: 0; padding: 2px; background: #dce8ed; color: #182b3d; }
+.picture { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.picture img { display: block; max-width: 100%; max-height: 25vh; object-fit: contain; }
+.picture-preview .picture { flex: 1; width: 100%; overflow: hidden; }
+.picture-preview .picture img { max-height: 100%; }
+.picture-status { color: #8a2c20; font-size: 14px; font-weight: 700; }
+.picture-dialog { overflow: auto; }
+.picture-dialog .picture img { max-height: 45vh; }
+.picture-credits { max-width: 100%; overflow-wrap: anywhere; }
+.picture-credits summary { cursor: pointer; }
+.picture-credits a { color: #703b16; }
 .answer-info { display: flex; flex-wrap: wrap; gap: 6px; padding: 3px; background: #edf3f7; border-radius: 5px; }
 .answer-info a { color: #703b16; }
 .card-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }

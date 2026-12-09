@@ -8,6 +8,7 @@ import { createGame, transition } from '../src/game/game.ts';
 import { loadGame, saveGame } from '../src/game/storage.ts';
 import { questionConcept } from '../src/content/concepts.ts';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { catalogReviewBinding, validateCatalog } from '../src/content/validate.ts';
 
 function randomSeed(seed) {
@@ -17,6 +18,75 @@ function randomSeed(seed) {
     return (value - 1) / 2147483646;
   };
 }
+
+test('selected open and true-false fields retain picture metadata without mutating the catalog', () => {
+  const bank = JSON.parse(readFileSync(new URL('../src/content/bank.json', import.meta.url), 'utf8'));
+  const first = selectCatalogWall(bank, randomSeed(87654321));
+  const image = {
+    asset: 'test123.webp', description: { en: 'A pictured object', lv: 'Attēlots priekšmets' },
+    provenance: {
+      creator: 'Fixture creator', sourceUrl: 'https://example.org/image',
+      license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      attribution: 'Fixture credit', modifications: 'None', evidence: 'Fixture evidence',
+      sha256: 'a'.repeat(64),
+    },
+  };
+  const open = first.cards.find(card => card.type === 'open').fields[0];
+  const truth = first.cards.find(card => card.type === 'true-false').fields[0];
+  for (const field of [open, truth]) bank.fields.find(item => item.id === field.id).image = structuredClone(image);
+  const before = JSON.stringify(bank);
+  const second = selectCatalogWall(bank, randomSeed(87654321));
+  for (const field of [open, truth]) {
+    assert.deepEqual(second.cards.flatMap(card => card.fields).find(item => item.id === field.id).image, image);
+  }
+  assert.equal(JSON.stringify(bank), before);
+});
+
+test('bundled picture clues match recorded file hashes and survive selection', () => {
+  const bank = JSON.parse(readFileSync(new URL('../src/content/bank.json', import.meta.url), 'utf8'));
+  const images = bank.fields.filter(field => field.image);
+  assert.ok(images.length > 0);
+  for (const field of images) {
+    const bytes = readFileSync(new URL(`../public/quiz-images/${field.image.asset}`, import.meta.url));
+    if (/\.jpe?g$/.test(field.image.asset)) assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], field.id);
+    if (/\.png$/.test(field.image.asset)) assert.deepEqual([...bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], field.id);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), field.image.provenance.sha256, field.id);
+  }
+  const allowed = new Set(['bonn', 'music', 'screen', 'sport', 'world', 'science']);
+  for (const category of bank.categories) if (!allowed.has(category.id)) category.editorialStatus = 'rejected';
+  const wall = selectCatalogWall(bank, randomSeed(87654321));
+  const selected = wall.cards.flatMap(card => card.fields).find(field => field.id === 'bonn:landmarks:3');
+  assert.deepEqual(selected.image, bank.fields.find(field => field.id === selected.id).image);
+});
+
+test('picture clues are mixed into existing categories and both animal cards are selectable', () => {
+  const bank = JSON.parse(readFileSync(new URL('../src/content/bank.json', import.meta.url), 'utf8'));
+  const picturedCategories = new Set(bank.fields.filter(field => field.image).map(field => field.categoryId));
+  assert.deepEqual(picturedCategories, new Set(['music', 'screen', 'bonn', 'wild']));
+  assert.ok(!bank.categories.some(category => /^(pictures?|images?)$/i.test(category.id)));
+
+  const alternatives = bank.cards.filter(card => card.conceptId === 'wild:quirky-animals');
+  assert.equal(alternatives.length, 2);
+  const [original, added] = alternatives;
+  assert.equal(added.fieldIds.length, 10);
+  assert.ok(added.fieldIds.every(id => !original.fieldIds.includes(id)));
+  const newFields = added.fieldIds.map(id => bank.fields.find(field => field.id === id));
+  assert.ok(newFields.every(field => field.image && field.duplicateKey && field.hint.en && field.hint.lv));
+  assert.equal(new Set(newFields.map(field => field.solution.en.toLowerCase())).size, 10);
+
+  const allowed = new Set(['wild', 'music', 'screen', 'bonn', 'sport', 'world']);
+  for (const category of bank.categories) if (!allowed.has(category.id)) category.editorialStatus = 'rejected';
+  const seen = new Set();
+  for (let seed = 1; seed <= 30; seed++) {
+    const wall = selectCatalogWall(bank, randomSeed(seed * 20000003));
+    const chosen = wall.cards.find(card => alternatives.some(candidate => candidate.id === card.id));
+    seen.add(chosen.id);
+    for (const field of chosen.fields) {
+      assert.deepEqual(field.image, bank.fields.find(item => item.id === field.id).image);
+    }
+  }
+  assert.deepEqual(seen, new Set(alternatives.map(card => card.id)));
+});
 
 test('selects six categories and complete unique cards from the unified catalog', () => {
   const bank = JSON.parse(readFileSync(new URL('../src/content/bank.json', import.meta.url), 'utf8'));

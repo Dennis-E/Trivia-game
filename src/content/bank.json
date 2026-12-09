@@ -3923,6 +3923,29 @@
         "create:inventive-origins:9",
         "create:inventive-origins:10"
       ]
+    },
+    {
+      "id": "wild:quirky-animals:card-2",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "difficultyId": "warmup",
+      "type": "open",
+      "prompt": {
+        "en": "Which animal fits the surprising clue?",
+        "lv": "Kurš dzīvnieks atbilst pārsteidzošajai norādei?"
+      },
+      "fieldIds": [
+        "wild:quirky-animals:new-capybara",
+        "wild:quirky-animals:new-echidna",
+        "wild:quirky-animals:new-meerkat",
+        "wild:quirky-animals:new-aardvark",
+        "wild:quirky-animals:new-fennec",
+        "wild:quirky-animals:new-red-panda",
+        "wild:quirky-animals:new-leafcutter",
+        "wild:quirky-animals:new-anteater",
+        "wild:quirky-animals:new-tarsier",
+        "wild:quirky-animals:new-okapi"
+      ]
     }
   ],
   "fields": [
@@ -4188,6 +4211,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0009.jpg",
+        "description": {
+          "en": "A black grand keyboard instrument",
+          "lv": "Melns koncertu taustiņinstruments"
+        },
+        "provenance": {
+          "creator": "Gryffindor",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steinway_Vienna_002.JPG",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "attribution": "Steinway Vienna 002.JPG, Gryffindor, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "c5662a7364c186ddcb1cc58ba1588c3c1f6da69e1daeebfc90163153f1bfc2c8"
+        }
       }
     },
     {
@@ -4217,6 +4257,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0010.png",
+        "description": {
+          "en": "Front and side views of a small wooden string instrument",
+          "lv": "Neliels koka stīgu instruments no priekšpuses un sāniem"
+        },
+        "provenance": {
+          "creator": "Just plain Bill",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Violin_VL100.png",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "attribution": "Violin VL100.png, Just plain Bill, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "92c09c515c6c0cbd891db081d1549e3f2deda04635e9dbe4bb4578c8436a717c"
+        }
       }
     },
     {
@@ -4265,6 +4322,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0011.jpg",
+        "description": {
+          "en": "A brass instrument with a long slide",
+          "lv": "Pūtēju instruments ar garu izbīdāmu cauruli"
+        },
+        "provenance": {
+          "creator": "Yamaha Corporation",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_Tenor_trombone_YSL-891Z_(re-crop).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Yamaha Tenor trombone YSL-891Z (re-crop).jpg, Yamaha Corporation, Wikimedia Commons",
+          "modifications": "Re-cropped and converted from TIFF to JPEG by a previous contributor; resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "7d96e17a44d148f789fe4047375e5f1f40aec0ff0eb8aeabe70f885b0fcc2a7b"
+        }
       }
     },
     {
@@ -4385,6 +4459,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0012.jpg",
+        "description": {
+          "en": "Two instruments with keys, buttons and bellows",
+          "lv": "Divi instrumenti ar taustiņiem, pogām un plēšām"
+        },
+        "provenance": {
+          "creator": "Necz0r",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_converter_free-bass_piano-accordion_and_a_Russian_bayan.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "attribution": "A converter free-bass piano-accordion and a Russian bayan.jpg, Necz0r, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "cb3db807fbf2d29c6221199422d2c52bf9693b545bf3dccd682f7bd5e454dad8"
+        }
       }
     },
     {
@@ -4414,6 +4505,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0013.png",
+        "description": {
+          "en": "Front and side views of a large wooden string instrument",
+          "lv": "Liels koka stīgu instruments no priekšpuses un sāniem"
+        },
+        "provenance": {
+          "creator": "Georg Feitscher",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cello_front_side.png",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "attribution": "Cello front side.png, Georg Feitscher, Wikimedia Commons",
+          "modifications": "No changes",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "a568f862ac5f633cf86a6bf8a4c4f8b73e9e29ae8c75bc6688981379ca7db722"
+        }
       }
     },
     {
@@ -5638,6 +5746,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0014.jpg",
+        "description": {
+          "en": "A short-haired man with a beard and a dark jacket",
+          "lv": "Vīrietis ar īsiem matiem, bārdu un tumšu žaketi"
+        },
+        "provenance": {
+          "creator": "Raph_PH",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:LeoPTABFI191125-28_(cropped).jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "attribution": "LeoPTABFI191125-28 (cropped).jpg, Raph_PH, Wikimedia Commons",
+          "modifications": "Cropped by a previous contributor; resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "24ef25378d8a3dfed0fba133b9aae4d6f22957951127c10ea0a9fe74df15c186"
+        }
       }
     },
     {
@@ -5662,6 +5787,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0015.jpg",
+        "description": {
+          "en": "A grey-haired man in a dark jacket holding a microphone",
+          "lv": "Sirmmatains vīrietis tumšā žaketē tur mikrofonu"
+        },
+        "provenance": {
+          "creator": "Raph_PH",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:TomHanksPrincEdw031223_(11_of_41)_(cropped).jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "attribution": "TomHanksPrincEdw031223 (11 of 41) (cropped).jpg, Raph_PH, Wikimedia Commons",
+          "modifications": "Cropped by a previous contributor; resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "a51709ddfdba80fecc4cd583858441f6c17227af1a469a55046c6cfed1a7bc1d"
+        }
       }
     },
     {
@@ -5710,6 +5852,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0016.jpg",
+        "description": {
+          "en": "A woman with long blond hair and red clothing",
+          "lv": "Sieviete ar gariem, gaišiem matiem un sarkanu apģērbu"
+        },
+        "provenance": {
+          "creator": "Ondine Goat",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Margot_Robbie_Wuthering_Heights_premiere_(cropped).jpg",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "attribution": "Margot Robbie Wuthering Heights premiere (cropped).jpg, Ondine Goat, Wikimedia Commons",
+          "modifications": "Cropped by a previous contributor; resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "d7afb8386229c3ffa27a97ec1c3a24096692d928110ade5b8f08428baf85db7f"
+        }
       }
     },
     {
@@ -5734,6 +5893,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0017.jpg",
+        "description": {
+          "en": "A grey-haired man wearing glasses",
+          "lv": "Sirmmatains vīrietis ar brillēm"
+        },
+        "provenance": {
+          "creator": "Kevin Paul",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Harrison_Ford_-_Televerse_2025-03.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "attribution": "Harrison Ford - Televerse 2025-03.jpg, Kevin Paul, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "f62b7409d9b114cd179e4530dcebb80f7aacf1863a36f9d5cbcefbd6908b698d"
+        }
       }
     },
     {
@@ -5758,6 +5934,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0018.jpg",
+        "description": {
+          "en": "A person with short light hair wearing a dark outfit",
+          "lv": "Cilvēks ar īsiem, gaišiem matiem tumšā apģērbā"
+        },
+        "provenance": {
+          "creator": "Eva Rinaldi",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Julie_Andrews_Park_Hyatt,_Sydney,_Australia_2013.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "attribution": "Julie Andrews Park Hyatt, Sydney, Australia 2013.jpg, Eva Rinaldi, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "d7973d9815abffd367fc59366fb5df4ba06bd76cec03c8f252e3bc91fe790899"
+        }
       }
     },
     {
@@ -5854,6 +6047,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0019.jpg",
+        "description": {
+          "en": "A dark-haired man wearing a suit and tie",
+          "lv": "Tumšmatains vīrietis uzvalkā un kaklasaitē"
+        },
+        "provenance": {
+          "creator": "Eva Rinaldi",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rowan_Atkinson,_2011.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "attribution": "Rowan Atkinson, 2011.jpg, Eva Rinaldi, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "3c58b2a9f0cdbf55a8e2d92c37cd8094ff7cc77085e63ecde89cef94d70cd22a"
+        }
       }
     },
     {
@@ -24662,6 +24872,23 @@
       "categoryId": "bonn",
       "conceptId": "bonn:landmarks",
       "duplicateKey": null,
+      "image": {
+        "asset": "b0002.jpg",
+        "description": {
+          "en": "A round stone tower on a wooded hill",
+          "lv": "Apaļš akmens tornis uz mežaina pakalna"
+        },
+        "provenance": {
+          "creator": "Dickbauch",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Godesburg_2_db.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "attribution": "Godesburg 2 db, Dickbauch, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "The Wikimedia Commons file page identifies the creator and CC BY-SA 3.0 licence; accessed 2026-12-09.",
+          "sha256": "2e52788a45ed330a6a0e2c491db59ef4e6021666fd89a9f0bed7f3ce7b5473db"
+        }
+      },
       "hint": {
         "en": "Castle keep above Bad Godesberg",
         "lv": "Pils tornis virs Bad Godesbergas"
@@ -27031,6 +27258,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0001.jpg",
+        "description": {
+          "en": "A stocky brown marsupial",
+          "lv": "Drukns, brūns somainis"
+        },
+        "provenance": {
+          "creator": "JJ Harrison",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vombatus_ursinus_-Maria_Island_National_Park.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "attribution": "Vombatus ursinus -Maria Island National Park.jpg, JJ Harrison, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "6864675279a2875298285e2de5d4c618fe8b8d9463ada16c692ebe4f76dd94e2"
+        }
       }
     },
     {
@@ -27055,6 +27299,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0002.jpg",
+        "description": {
+          "en": "An eight-armed sea creature underwater",
+          "lv": "Astoņroku jūras radība zem ūdens"
+        },
+        "provenance": {
+          "creator": "albert kok",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Octopus2.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "attribution": "Octopus2.jpg, albert kok, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "2c3fbb6d6f973b619e1d6649772abcaf4ff3220afb76f112c0392170ff13b5c7"
+        }
       }
     },
     {
@@ -27079,6 +27340,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0003.jpg",
+        "description": {
+          "en": "A brown aquatic mammal with a broad bill",
+          "lv": "Brūns ūdens zīdītājs ar platu knābi"
+        },
+        "provenance": {
+          "creator": "Charles J. Sharp",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Duck-billed platypus (Ornithorhynchus anatinus) Scottsdale.jpg, Charles J. Sharp, Wikimedia Commons, Sharp Photography, sharpphotography.co.uk",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "dfe0cdc930b57751e667fd2f5336b1995bccaff3ef8c9a450cf943f7a303e44b"
+        }
       }
     },
     {
@@ -27127,6 +27405,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0005.jpg",
+        "description": {
+          "en": "An upright fish with a curled tail",
+          "lv": "Stāvus peldoša zivs ar saritinātu asti"
+        },
+        "provenance": {
+          "creator": "Hans Hillewaert",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hippocampus_hippocampus_(on_Ascophyllum_nodosum).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Hippocampus hippocampus (on Ascophyllum nodosum).jpg, © Hans Hillewaert, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "47e9c1d26944ca474bc36ffae0ce2d61d17d0a87488d39280ef13a5f2fbcedd9"
+        }
       }
     },
     {
@@ -27199,6 +27494,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0006.jpg",
+        "description": {
+          "en": "Pink, long-legged birds in water",
+          "lv": "Rozā putni ar garām kājām ūdenī"
+        },
+        "provenance": {
+          "creator": "Valdiney Pimenta",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flamingos_Laguna_Colorada.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "attribution": "Flamingos Laguna Colorada.jpg, Valdiney Pimenta, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "34d22e3013d07290d013cf5f05c353952c50a8fc2b6e946f4fdc093cf8190015"
+        }
       }
     },
     {
@@ -27223,6 +27535,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0007.jpg",
+        "description": {
+          "en": "A silvery fish with dark markings",
+          "lv": "Sudrabaina zivs ar tumšiem plankumiem"
+        },
+        "provenance": {
+          "creator": "Chrumps",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Toxotes_jaculatrix.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "attribution": "Toxotes jaculatrix.jpg, Chrumps, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "3a7ec042be75d908dbabef93ecf94c59de8ca38fc69ed7b0d596a669cb62f8d4"
+        }
       }
     },
     {
@@ -27247,6 +27576,23 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      },
+      "image": {
+        "asset": "q0008.jpg",
+        "description": {
+          "en": "A furry marine mammal in water",
+          "lv": "Pūkains jūras zīdītājs ūdenī"
+        },
+        "provenance": {
+          "creator": "Marshal Hedin from San Diego",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sea_Otter_(Enhydra_lutris)_(25169790524)_crop.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "attribution": "Sea Otter (Enhydra lutris) (25169790524) crop.jpg, Marshal Hedin from San Diego, Wikimedia Commons",
+          "modifications": "Cropped by a previous contributor; resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "cb3cf41cf89bc906ac2fd21dcedfc4f3fb34316f9ccd0cd3ef0cf880147c4e21"
+        }
       }
     },
     {
@@ -30617,6 +30963,421 @@
       "teenRelevant": null,
       "review": {
         "state": "draft"
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-capybara",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:capybara",
+      "hint": {
+        "en": "South America's largest living rodent",
+        "lv": "Dienvidamerikas lielākais dzīvais grauzējs"
+      },
+      "solution": {
+        "en": "Capybara",
+        "lv": "Kapibara"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Capybara"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0020.jpg",
+        "description": {
+          "en": "A large brown rodent",
+          "lv": "Liels, brūns grauzējs"
+        },
+        "provenance": {
+          "creator": "Giles Laurent",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capybaracropped.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Capybaracropped.jpg, © Giles Laurent, gileslaurent.com, Wikimedia Commons",
+          "modifications": "Cropped by a previous contributor; resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "5e5b2f690e4944960588ba32522a7e7f51e22762f63e546bad63a806778b95fd"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-echidna",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:echidna",
+      "hint": {
+        "en": "Spiny egg-laying mammal from Australia and New Guinea",
+        "lv": "Dzelkšņains olu dējējs zīdītājs Austrālijā un Jaungvinejā"
+      },
+      "solution": {
+        "en": "Echidna",
+        "lv": "Ehidna"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Echidna"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0021.jpg",
+        "description": {
+          "en": "A spiny mammal with a long snout",
+          "lv": "Dzelkšņains zīdītājs ar garu purnu"
+        },
+        "provenance": {
+          "creator": "Gunjan Pandey",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Short-beaked_echidna_in_ANBG.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Short-beaked echidna in ANBG.jpg, Gunjan Pandey, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "7a179c63852822fee0f1bf11202b25f44ec26887dd07c54e5eeba5e20ce0eda7"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-meerkat",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:meerkat",
+      "hint": {
+        "en": "Social southern African mammal with upright sentries",
+        "lv": "Sabiedrisks Āfrikas dienvidu zīdītājs, kas stāv sardzē uz pakaļkājām"
+      },
+      "solution": {
+        "en": "Meerkat",
+        "lv": "Surikats"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Meerkat"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0022.jpg",
+        "description": {
+          "en": "Three small mammals standing upright",
+          "lv": "Trīs mazi zīdītāji stāv uz pakaļkājām"
+        },
+        "provenance": {
+          "creator": "Charles J. Sharp",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meerkat_(Suricata_suricatta)_Tswalu.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Meerkat (Suricata suricatta) Tswalu.jpg, Charles J. Sharp, Wikimedia Commons, Sharp Photography, sharpphotography.co.uk",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "6954278b3756b7dc47865a1101a2c913f3e3cdd00f0d13fda7d4ab5e8577464d"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-aardvark",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:aardvark",
+      "hint": {
+        "en": "Nocturnal African burrower that eats ants and termites",
+        "lv": "Nakts dzīvnieks Āfrikā, kas rok alas un ēd skudras un termītus"
+      },
+      "solution": {
+        "en": "Aardvark",
+        "lv": "Cauruļzobis"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Aardvark"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0023.jpg",
+        "description": {
+          "en": "A long-snouted mammal with large ears",
+          "lv": "Zīdītājs ar garu purnu un lielām ausīm"
+        },
+        "provenance": {
+          "creator": "Kelly Abram",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Orycteropus_afer_175359469.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "attribution": "Orycteropus afer 175359469.jpg, Kelly Abram, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "ed2ee7ac3b668fff1c628140f68588ca1ff6c31c7da1afe0f4e8996e5c2da430"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-fennec",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:fennec",
+      "hint": {
+        "en": "Small North African desert fox with enormous ears",
+        "lv": "Maza Ziemeļāfrikas tuksneša lapsa ar lielām ausīm"
+      },
+      "solution": {
+        "en": "Fennec fox",
+        "lv": "Feneks"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Fennec_fox"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0024.jpg",
+        "description": {
+          "en": "A small desert fox with large ears",
+          "lv": "Maza tuksneša lapsa ar lielām ausīm"
+        },
+        "provenance": {
+          "creator": "Drew Avery",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fennec_Fox_Vulpes_zerda.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "attribution": "Fennec Fox Vulpes zerda.jpg, Drew Avery, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "4eb21eaf7759201761c2cb9447e7c41a00d31bc69176768760b640bd5a916a49"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-red-panda",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:red-panda",
+      "hint": {
+        "en": "Reddish Himalayan tree climber that eats bamboo",
+        "lv": "Ruds Himalaju kokos kāpējs, kas ēd bambusu"
+      },
+      "solution": {
+        "en": "Red panda",
+        "lv": "Mazā panda"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Red_panda"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0025.jpg",
+        "description": {
+          "en": "A reddish mammal with a bushy tail",
+          "lv": "Ruds zīdītājs ar kuplu asti"
+        },
+        "provenance": {
+          "creator": "Mathias Appel",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg",
+          "license": "CC0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "attribution": "Red Panda (24986761703).jpg, Mathias Appel, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "0869219ea7b19e2bd2f9c24cd77d9a850a73d51b76c83ce5c1babaa715e53713"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-leafcutter",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:leafcutter",
+      "hint": {
+        "en": "Insect that cuts leaves to grow fungus underground",
+        "lv": "Kukainis, kas griež lapas, lai pazemē audzētu sēnes"
+      },
+      "solution": {
+        "en": "Leafcutter ant",
+        "lv": "Lapu griezēja skudra"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Leafcutter_ant"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0027.jpg",
+        "description": {
+          "en": "A small insect carrying a leaf",
+          "lv": "Mazs kukainis nes lapu"
+        },
+        "provenance": {
+          "creator": "Pjt56",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Atta_cephalotes-pjt.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Atta cephalotes-pjt.jpg, Pjt56, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "712b84eaada11c3b6b6e44ac90444713369913cfeaf0f8a9b87776edf8a0bd2d"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-anteater",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:anteater",
+      "hint": {
+        "en": "Large Central and South American insect eater with a long snout and bushy tail",
+        "lv": "Liels Centrālamerikas un Dienvidamerikas kukaiņēdājs ar garu purnu un kuplu asti"
+      },
+      "solution": {
+        "en": "Giant anteater",
+        "lv": "Lielais skudrlācis"
+      },
+      "variants": [
+        {
+          "en": "Anteater",
+          "lv": "Skudrlācis"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Giant_anteater"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0029.jpg",
+        "description": {
+          "en": "A long-snouted mammal with a bushy tail",
+          "lv": "Zīdītājs ar garu purnu un kuplu asti"
+        },
+        "provenance": {
+          "creator": "Malene Thyssen",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Myresluger2.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "attribution": "Myresluger2.jpg, Malene Thyssen, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "71fe307c0d4c6d7a95d9ba96a0e46c87f94e7bd58230c58f26b3bbe843b9467f"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-tarsier",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:tarsier",
+      "hint": {
+        "en": "Tiny Southeast Asian primate with exceptionally large eyes",
+        "lv": "Mazs Dienvidaustrumāzijas primāts ar ļoti lielām acīm"
+      },
+      "solution": {
+        "en": "Tarsier",
+        "lv": "Tarsijs"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Tarsier"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0035.jpg",
+        "description": {
+          "en": "A small primate with very large eyes",
+          "lv": "Mazs primāts ar ļoti lielām acīm"
+        },
+        "provenance": {
+          "creator": "Charles J. Sharp",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Philippine_tarsier_(Carlito_syrichta_fraterculus)_Bohol_2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": "Philippine tarsier (Carlito syrichta fraterculus) Bohol 2.jpg, Charles J. Sharp, Wikimedia Commons, Sharp Photography, sharpphotography.co.uk",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "d4febb7ba1c98778aa2c73a1d31eee50c8483c0885a2d851274f9fa92dd7f212"
+        }
+      }
+    },
+    {
+      "id": "wild:quirky-animals:new-okapi",
+      "categoryId": "wild",
+      "conceptId": "wild:quirky-animals",
+      "duplicateKey": "animal-identification:okapi",
+      "hint": {
+        "en": "Striped-legged forest relative of the giraffe from the Congo",
+        "lv": "Žirafes meža radinieks no Kongo ar svītrainām kājām"
+      },
+      "solution": {
+        "en": "Okapi",
+        "lv": "Okapi"
+      },
+      "variants": [],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Okapi"
+        }
+      ],
+      "teenRelevant": null,
+      "review": {
+        "state": "draft"
+      },
+      "image": {
+        "asset": "q0036.jpg",
+        "description": {
+          "en": "A forest animal with striped legs",
+          "lv": "Meža dzīvnieks ar svītrainām kājām"
+        },
+        "provenance": {
+          "creator": "Daniel Jolivet",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "attribution": "Saint-Aignan (Loir-et-Cher). Okapi.jpg, Daniel Jolivet, Wikimedia Commons",
+          "modifications": "Resized by Wikimedia Commons to 500 pixels wide",
+          "evidence": "Individual Wikimedia Commons file metadata and licence checked 2026-12-09.",
+          "sha256": "a5e7daf3f7ece491a2862f6b8c09ea99a3d5678ce59e6bd385b9d2ac713b1891"
+        }
       }
     }
   ],

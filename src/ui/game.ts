@@ -1,6 +1,6 @@
 import { rankings, transition } from '../game/game.ts';
 import type { Action, GameState } from '../game/types.ts';
-import type { AnswerField, Card, LocalizedText } from '../content/types.ts';
+import type { AnswerField, Card, ImageClue, LocalizedText } from '../content/types.ts';
 import type { Content } from '../content/validate.ts';
 import { bilingual, label } from './text.ts';
 import { colors } from './colors.ts';
@@ -64,6 +64,95 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
     return list;
   }
 
+  function picture(image: ImageClue): HTMLElement {
+    const container = node('span', '', 'picture');
+    const illustration = node('img');
+    illustration.alt = '';
+    const description = bilingual(image.description);
+    description.classList.add('visually-hidden');
+    const status = node('span', '', 'picture-status');
+    status.setAttribute('role', 'status');
+    status.append(label('Loading image', 'Ielādē attēlu'));
+    illustration.addEventListener('load', () => {
+      status.hidden = true;
+      illustration.hidden = false;
+    });
+    illustration.addEventListener('error', () => {
+      status.replaceChildren(label('Image unavailable', 'Attēls nav pieejams'));
+      status.hidden = false;
+      illustration.hidden = true;
+    });
+    illustration.src = `${import.meta.env.BASE_URL}quiz-images/${image.asset}`;
+    container.append(illustration, description, status);
+    return container;
+  }
+
+  function credits(image: ImageClue, beforeAnswer: boolean): HTMLElement {
+    const details = node('details', '', 'picture-credits');
+    const summary = node('summary');
+    summary.append(beforeAnswer
+      ? label('Image credits (may reveal the answer)', 'Attēla autori (var atklāt atbildi)')
+      : label('Image credits', 'Attēla autori'));
+    const provenance = image.provenance;
+    const description = node('p', `${provenance.attribution} — ${provenance.creator}; ${provenance.license}; ${provenance.modifications}`);
+    const source = node('a');
+    source.href = provenance.sourceUrl;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.append(label('Image source ↗', 'Attēla avots ↗'));
+    const license = node('a');
+    license.href = provenance.licenseUrl;
+    license.target = '_blank';
+    license.rel = 'noopener noreferrer';
+    license.append(label('Licence ↗', 'Licence ↗'));
+    details.append(summary, description, source, document.createTextNode(' · '), license);
+    return details;
+  }
+
+  function previewPicture(field: AnswerField, trigger: HTMLButtonElement): void {
+    if (!field.image) throw new Error('Image clue is missing.');
+    const background = Array.from(root.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
+    background.forEach(child => { child.inert = true; });
+    const backdrop = node('div', '', 'start-overlay');
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'Picture clue, attēla norāde');
+    const dialog = node('div', '', 'start-dialog picture-dialog');
+    const close = node('button', '', 'primary');
+    close.type = 'button';
+    close.append(label('Close', 'Aizvērt'));
+    function dismiss(): void {
+      backdrop.removeEventListener('keydown', onKey);
+      background.forEach(child => { child.inert = false; });
+      backdrop.remove();
+      trigger.focus();
+    }
+    function onKey(event: KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismiss();
+      } else if (event.key === 'Tab') {
+        const focusable = Array.from(backdrop.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], summary, [tabindex]:not([tabindex="-1"])'))
+          .filter(element => element.getClientRects().length > 0);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first && last) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last && first) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    close.addEventListener('click', dismiss);
+    backdrop.addEventListener('keydown', onKey);
+    dialog.append(picture(field.image), bilingual(field.hint), credits(field.image, true), close);
+    backdrop.append(dialog);
+    root.append(backdrop);
+    close.focus();
+  }
+
   function answerInfo(field: AnswerField): HTMLElement {
     const info = node('div', '', 'answer-info');
     info.append(text('strong', 'Answer', 'Atbilde'), bilingual(field.solution));
@@ -77,6 +166,7 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
       link.rel = 'noopener noreferrer';
       info.append(link);
     }
+    if (field.image) info.append(credits(field.image, false));
     return info;
   }
 
@@ -87,6 +177,7 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', 'Review answer, apskatīt atbildi');
     const dialog = node('div', '', 'start-dialog');
+    if (field.image) dialog.append(picture(field.image));
     dialog.append(bilingual(field.hint), answerInfo(field));
     const close = node('button', '', 'primary');
     close.type = 'button';
@@ -207,6 +298,14 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
         const tile = action('', '', { type: 'select-field', fieldId: field.id, kind: card.type }, 'field-button');
         tile.replaceChildren(bilingual(field.hint));
         tile.disabled = game.phase !== 'select';
+        if (field.image) {
+          item.classList.add('picture-field');
+          const preview = node('button', '', 'picture-preview');
+          preview.type = 'button';
+          preview.append(picture(field.image), label('View / Credits', 'Skatīt / Autori'));
+          preview.addEventListener('click', () => previewPicture(field, preview));
+          item.append(preview);
+        }
         item.append(tile);
       }
       ring.append(item);
@@ -257,6 +356,7 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
       const actions = node('div', '', 'actions');
       actions.append(action('Correct', 'Pareizi', { type: 'judge', correct: true }, 'primary'));
       actions.append(action('Wrong', 'Nepareizi', { type: 'judge', correct: false }));
+      if (selected.image) dialog.append(picture(selected.image));
       dialog.append(bilingual(selected.hint), answerInfo(selected), alert, actions);
     } else if (game.phase === 'finished') {
       const dialog = overlay('Game over', 'Spēle galā');

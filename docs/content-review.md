@@ -1,12 +1,22 @@
 # Content review status
 
-The playable inventory is `src/content/bank.json`: 1,107 distinct field IDs across 16 categories and 113 candidate cards. Each game draws six categories, 30 cards and 300 fields. The original 300 fields in `src/content/catalog.ts` and 257 imported fields in `src/content/imported.ts` remain migration references; the running game no longer imports either inventory. Automated tests validate the wall, field count, required bilingual text, answer structure and source URL syntax.
+The playable inventory is `src/content/bank.json`: 1,117 distinct field IDs across 16 categories and 114 candidate cards. Each game draws six categories, 30 cards and 300 fields. The original 300 fields in `src/content/catalog.ts` and 257 imported fields in `src/content/imported.ts` remain migration references; the running game no longer imports either inventory. Automated tests validate the wall, field count, required bilingual text, answer structure and source URL syntax.
 
 On 2026-12-08, the 198 distinct Wikipedia article titles in an earlier catalog version were checked via the Wikimedia API, following redirects. All resolved to existing articles rather than disambiguation pages. Several music links were subsequently made more specific and still need to be rechecked. This title check does not prove that the linked page loads in every environment or supports the associated answer. A subsequent automated article-text check was interrupted by the Wikimedia API rate limit and is not a completed review.
 
 On the same date, 174 Wikipedia titles used for imported fields were checked through the API. One disambiguation link was replaced with the specific Calvados article. Missing links in the supplied catalog were supplemented with topic references, including the NIST metric-prefix reference for calculation questions. These checks do not establish that each reference supports its particular answer.
 
 The user explicitly removed mandatory independent approval on 2026-12-09. Draft fields may therefore be played, while explicitly rejected or needs-review fields remain excluded. Source links, factual claims, answer variants and EN/LV translations have not all been independently checked; do not describe draft fields as approved or independently verified.
+
+## Picture clue status
+
+There are 29 picture fields in four existing categories: Wild surprises 17, Music 5, Film & TV 6 and Bonn 1. Nineteen are existing questions enhanced with images; ten are new animal questions on an alternative card at the existing animal-identification position. Both animal cards remain eligible for random selection. There is no separate picture category. The planned minimum of 100 new image questions across five visual topics remains unmet: 90 new questions, and the other topic sets, are still outstanding.
+
+The bundled image `public/quiz-images/b0002.jpg` depicts the Godesburg. Its [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Godesburg_2_db.jpg) identifies the creator as Dickbauch and offers the image under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); the bundled file is Wikimedia's 500-pixel-wide resized version. The creator, source, licence and modification are available through the picture credits during play. The file page was checked on 2026-12-09; its image metadata and SHA-256 are recorded separately from the answer source in the catalog.
+
+The other 28 photographs and illustrations were inspected visually and against their individual Wikimedia Commons file pages and licence metadata. Each catalog record links to the specific file and licence and records the creator, credit, changes and SHA-256. Most are Commons-resized versions; prior crops and the trombone's format conversion are disclosed. The photographs of actors are used as editorial identification clues, not endorsements; portrait and other non-copyright rights may differ by jurisdiction. A photograph with a visible answer and candidates with unclear or conflicting terms were excluded. The ten new animal clues use separate topic sources; their factual and Latvian wording remain draft rather than independently approved.
+
+Before adding another image, check its specific source and terms, subject and third-party rights, required attribution and modifications; record a file hash and substantive, non-spoiling EN/LV descriptions. A valid metadata record or a source website's general statement does not by itself establish permission. A separate Bonn Minster image was not used because its source page contained inconsistent licence statements. This rights check does not imply independent factual or translation review.
 
 ## Feature 005 migration and current status
 
@@ -55,6 +65,6 @@ The playable wall now assigns each concept to one position per category. All ori
 
 The five original cards of each category share the first position, except science where they share the third. The imported cards remain at their original positions; `import-c0-1`, `import-c1-1`, and `import-c5-1` are completed using fields from their corresponding first-position original card. These additions match their prompts and can never be selected alongside that original card. The two positions without an imported card are world 1 and science 3.
 
-The six legacy positions and five mathematics positions with alternatives are randomly selected; the other positions currently have one card each. New games can therefore reuse questions, particularly from those fixed positions. No previous game is stored, so repeats between separate games are not prevented.
+The six legacy positions, five mathematics positions and one animal position with alternatives are randomly selected; the other positions currently have one card each. New games can therefore reuse questions, particularly from those fixed positions. No previous game is stored, so repeats between separate games are not prevented.
 
 The concept matrix and structural checks do not verify factual accuracy, source relevance, translation quality, or the real-world difficulty of the questions. Field-by-field review remains open.

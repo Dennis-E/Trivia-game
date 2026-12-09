@@ -6,10 +6,26 @@ export interface Content {
   cards: Card[];
 }
 
-function complete(value: LocalizedText): boolean {
-  return value !== null && typeof value === 'object' &&
+function complete(value: unknown): value is LocalizedText {
+  return record(value) &&
     [value.en, value.lv].every(part => typeof part === 'string' &&
       part.trim().length > 0 && !/^(?:\[?\s*(?:todo|tbd|placeholder)\s*\]?|\.{3})$/i.test(part.trim()));
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validImage(value: unknown): boolean {
+  if (!record(value) || typeof value.asset !== 'string' ||
+      !/^[a-z0-9][a-z0-9_-]*\.(?:png|jpe?g|webp)$/.test(value.asset) ||
+      !complete(value.description) ||
+      !record(value.provenance)) return false;
+  const provenance = value.provenance;
+  return ['creator', 'license', 'attribution', 'modifications', 'evidence'].every(key => nonempty(provenance[key])) &&
+    typeof provenance.sourceUrl === 'string' && sourceUrl(provenance.sourceUrl) &&
+    typeof provenance.licenseUrl === 'string' && sourceUrl(provenance.licenseUrl) &&
+    typeof provenance.sha256 === 'string' && /^[a-f0-9]{64}$/.test(provenance.sha256);
 }
 
 function sourceUrl(value: string): boolean {
@@ -78,6 +94,7 @@ export function validateContent(content: Content): string[] {
         errors.push(`${field.id}: invalid source`);
       }
       if (field.fact !== undefined && !complete(field.fact)) errors.push(`${field.id}: incomplete fact`);
+      if (field.image !== undefined && !validImage(field.image)) errors.push(`${field.id}: invalid image metadata`);
       if (card.type === 'true-false' && (!('truth' in field) || typeof field.truth !== 'boolean')) errors.push(`${field.id}: invalid truth`);
     }
   }
@@ -115,6 +132,7 @@ export function catalogReviewBinding(catalog: QuestionCatalog, field: CatalogFie
     sources: field.sources.map(source => [source.url, source.claim, source.accessedOn, source.attribution, source.reuseBasis]),
     fact: field.fact && [field.fact.en, field.fact.lv], truth: field.truth,
     teenRelevant: field.teenRelevant, timeScope: field.timeScope, recheckOn: field.recheckOn,
+    ...(field.image === undefined ? {} : { image: field.image }),
   });
 }
 
@@ -130,6 +148,7 @@ export function validateFieldReview(catalog: QuestionCatalog, field: CatalogFiel
     Array.isArray(field.variants) && field.variants.every(complete) &&
     (field.fact === undefined || complete(field.fact));
   if (!textValid) errors.push(`${field.id}: incomplete field text`);
+  if (field.image !== undefined && !validImage(field.image)) errors.push(`${field.id}: invalid image metadata`);
   if (!concept || !category || concept.categoryId !== category.id || !complete(concept.prompt) ||
       !complete(concept.description) || !complete(category.name) || !cards.length ||
       cards.some(card => card.conceptId !== field.conceptId || card.categoryId !== field.categoryId ||
@@ -214,6 +233,7 @@ export function validateCatalog(catalog: QuestionCatalog): string[] {
     if (!complete(field.solution)) errors.push(`${field.id}: incomplete solution`);
     if (!Array.isArray(field.variants) || field.variants.some(variant => !complete(variant))) errors.push(`${field.id}: invalid variants`);
     if (field.fact !== undefined && !complete(field.fact)) errors.push(`${field.id}: incomplete fact`);
+    if (field.image !== undefined && !validImage(field.image)) errors.push(`${field.id}: invalid image metadata`);
     if (field.teenRelevant !== null && typeof field.teenRelevant !== 'boolean') errors.push(`${field.id}: invalid teen relevance`);
     if (!Array.isArray(field.sources) || !field.sources.length || field.sources.some(source =>
       !source || !nonempty(source.url) || !sourceUrl(source.url) ||

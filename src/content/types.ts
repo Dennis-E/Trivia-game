@@ -3,6 +3,21 @@ export interface LocalizedText {
   lv: string;
 }
 
+export interface ImageClue {
+  asset: string;
+  description: LocalizedText;
+  provenance: {
+    creator: string;
+    sourceUrl: string;
+    license: string;
+    licenseUrl: string;
+    attribution: string;
+    modifications: string;
+    evidence: string;
+    sha256: string;
+  };
+}
+
 export interface AnswerField {
   id: string;
   hint: LocalizedText;
@@ -10,6 +25,7 @@ export interface AnswerField {
   variants: LocalizedText[];
   sources: string[];
   fact?: LocalizedText;
+  image?: ImageClue;
 }
 
 export interface OpenCard {

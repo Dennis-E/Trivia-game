@@ -1,8 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changeAvatar, makeTeams, shuffled, validTeamCounts } from '../src/game/setup.ts';
+import { changeAvatar, makeTeams, shuffled, validTeamCounts, validName, NAME_WIDTH_LIMIT } from '../src/game/setup.ts';
 
 const players = count => Array.from({ length: count }, (_, i) => ({ id: `${i}`, name: `Player ${i}`, avatar: `avatar-${i}` }));
+
+test('new names must be nonempty and fit the setup length limit', () => {
+  assert.equal(validName(''), false);
+  assert.equal(validName('  '), false);
+  assert.equal(validName('Ārija'), true);
+  assert.equal(validName('a'.repeat(16)), true);
+  assert.equal(validName('a'.repeat(17)), false);
+  assert.equal(validName('Ārija', () => NAME_WIDTH_LIMIT), true);
+  assert.equal(validName('MMMMMM', () => NAME_WIDTH_LIMIT + 1), false);
+});
 
 test('avatar change excludes the current and occupied avatars', () => {
   const avatars = ['fox', 'bear', 'owl', 'cat'];

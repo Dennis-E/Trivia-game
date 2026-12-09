@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, transition } from '../src/game/game.ts';
+import { createGame, transition, rankings } from '../src/game/game.ts';
 
 const cards = Array.from({ length: 30 }, (_, i) => `card-${i}`);
 const fields = Array.from({ length: 10 }, (_, i) => `field-${i}`);
@@ -11,6 +11,20 @@ const answer = (state, field, correct) => {
   state = step(state, { type: 'select-field', fieldId: fields[field], kind: 'open' });
   return step(state, { type: 'judge', correct });
 };
+
+test('competition rankings share places without changing parties', () => {
+  for (const [scores, expected] of [
+    [[9, 7], [1, 2]],
+    [[9, 9, 7], [1, 1, 3]],
+    [[9, 7, 7, 5], [1, 2, 2, 4]],
+    [Array(10).fill(0), Array(10).fill(1)],
+  ]) {
+    const players = scores.map((score, i) => ({ id: `${i}`, name: `Player ${i}`, score }));
+    const before = structuredClone(players);
+    assert.deepEqual(rankings(players).map(item => item.rank), expected);
+    assert.deepEqual(players, before);
+  }
+});
 
 test('a selected field reveals immediately and records its party once', () => {
   let state = start();

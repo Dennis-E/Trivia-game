@@ -1,9 +1,10 @@
-import { changeAvatar, makeTeams, shuffled, validTeamCounts } from '../game/setup.ts';
+import { changeAvatar, makeTeams, shuffled, validName, validTeamCounts, NAME_LIMIT } from '../game/setup.ts';
 import type { Player } from '../game/setup.ts';
 import type { Mode, Party } from '../game/types.ts';
 import { label } from './text.ts';
+import { colors } from './colors.ts';
 
-const avatars = ['🦊', '🐻', '🐼', '🐨', '🐯', '🐸', '🐙', '🦉', '🐳', '🦋'] as const;
+const avatars = ['🦊', '🚀', '🌵', '🐼', '🤖', '🍕', '🦉', '👑', '🌈', '🐸', '🎸', '🍉', '🐙', '🧙', '🌻', '🦄', '⚽', '🍄', '🐧', '🎩', '🐢', '🎃', '🍓', '🐬'] as const;
 interface LineupParty { name: string; symbol: string; members: Player[] }
 
 function button(en: string, lv: string, handler: () => void, className = 'secondary'): HTMLButtonElement {
@@ -23,6 +24,14 @@ function text(tag: 'p' | 'h1' | 'h2', en: string, lv: string, className = ''): H
 }
 
 export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: Mode) => void, group?: Player[]): void {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Name width measurement is unavailable.');
+  context.font = '700 14px system-ui';
+  const nameFits = (name: string): boolean => validName(name, value => context.measureText(value).width);
+  const nameError = (): HTMLElement => label(
+    `Names need 1–${NAME_LIMIT} characters and must fit the available space.`,
+    `Vārdiem jābūt 1–${NAME_LIMIT} rakstzīmju gariem un jāietilpst pieejamajā vietā.`);
   let players: Player[] = group?.map((player, index) => ({ ...player, id: String(index) })) ?? [
     { id: '0', name: '', avatar: avatars[0] }, { id: '1', name: '', avatar: avatars[1] },
   ];
@@ -52,7 +61,7 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
     return player;
   }
 
-  function showPlayers(focusId?: string, focusChange = false): void {
+  function showPlayers(): void {
     const body = shell('Gather your players', 'Sapulcējiet spēlētājus');
     const heading = document.createElement('div');
     heading.className = 'player-heading';
@@ -62,26 +71,32 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
     const error = document.createElement('p');
     error.className = 'error';
     error.setAttribute('role', 'alert');
-    players.forEach((player, index) => {
+    function appendRow(player: Player, index: number): void {
       const row = document.createElement('div');
       row.className = 'player-row';
       const number = document.createElement('strong');
       number.textContent = `${index + 1}.`;
       const input = document.createElement('input');
       input.type = 'text';
-      input.maxLength = 40;
       input.value = player.name;
       input.autocomplete = 'off';
       input.setAttribute('aria-label', `Name ${index + 1}, vārds ${index + 1}`);
-      input.addEventListener('input', () => { player.name = input.value; });
+      input.addEventListener('input', () => {
+        player.name = input.value;
+        if (players.some(item => item.name.trim() && !nameFits(item.name))) {
+          error.replaceChildren(nameError());
+        } else error.replaceChildren();
+        if (players.at(-1) === player && player.name.trim()) {
+          const added = addPlayer();
+          if (added) appendRow(added, players.length - 1);
+        }
+      });
       input.addEventListener('keydown', event => {
         if (event.key !== 'Tab' || event.shiftKey || !player.name.trim()) return;
-        const lastFilled = players.findLastIndex(item => item.name.trim());
-        if (index !== lastFilled) return;
-        const next = players.slice(index + 1).find(item => !item.name.trim()) ?? addPlayer();
+        const next = list.querySelector<HTMLInputElement>(`.player-row:nth-child(${index + 2}) input`);
         if (next) {
           event.preventDefault();
-          showPlayers(next.id);
+          next.focus();
         }
       });
       const avatar = document.createElement('div');
@@ -91,24 +106,24 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
       picture.textContent = player.avatar;
       const change = button('Change', 'Mainīt', () => {
         player.avatar = changeAvatar(player.avatar, players.filter(item => item.id !== player.id).map(item => item.avatar), avatars);
-        showPlayers(player.id, true);
+        picture.textContent = player.avatar;
       });
       change.setAttribute('aria-label', `Change avatar for player ${index + 1}, mainīt tēlu spēlētājam ${index + 1}`);
       change.disabled = avatars.every(item => item === player.avatar || players.some(other => other.id !== player.id && other.avatar === item));
       avatar.append(picture, change);
       row.append(number, input, avatar);
       list.append(row);
-      if (focusId === player.id) requestAnimationFrame(() => (focusChange ? change : input).focus());
-    });
-    const add = button('Add player', 'Pievienot spēlētāju', () => {
-      const added = addPlayer();
-      if (added) showPlayers(added.id);
-    });
-    add.disabled = players.length >= 10;
-    const next = button('Continue', 'Turpināt', () => {
+    }
+    if (players.at(-1)?.name.trim() && players.length < 10) addPlayer();
+    players.forEach(appendRow);
+    const next = button('Start game', 'Sākt spēli', () => {
       const filled = players.filter(player => player.name.trim()).map(player => ({ ...player, name: player.name.trim() }));
       if (filled.length < 2) {
         error.replaceChildren(label('Enter at least two names.', 'Ierakstiet vismaz divus vārdus.'));
+        return;
+      }
+      if (filled.some(player => !nameFits(player.name))) {
+        error.replaceChildren(nameError());
         return;
       }
       players = filled;
@@ -116,38 +131,23 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
     }, 'primary');
     const actions = document.createElement('div');
     actions.className = 'actions';
-    actions.append(add, next);
+    actions.append(next);
     body.append(heading, list, error, actions);
   }
 
   function showSettings(): void {
-    const body = shell('Choose how to play', 'Izvēlieties spēles veidu');
-    const choices = document.createElement('fieldset');
+    const body = shell('', '');
+    const subtitle = root.querySelector('.subtitle');
+    subtitle?.remove();
+    const choices = document.createElement('div');
     choices.className = 'competition';
-    const legend = document.createElement('legend');
-    legend.append(label('Competition', 'Sacensību veids'));
-    choices.append(legend);
     const counts = [0, ...validTeamCounts(players.length)];
-    if (!counts.includes(teamCount)) teamCount = 0;
     for (const count of counts) {
-      const option = document.createElement('label');
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'competition';
-      radio.value = String(count);
-      radio.checked = count === teamCount;
-      radio.addEventListener('change', () => { teamCount = count; });
-      option.append(radio, count === 0
-        ? label('Everyone for themselves', 'Katrs par sevi')
-        : label(`${count} teams`, `${count} komandas`));
+      const option = button(count === 0 ? 'Everyone for themselves' : `${count} teams`,
+        count === 0 ? 'Katrs par sevi' : `${count} komandas`, () => { teamCount = count; makeLineup(); }, 'primary');
       choices.append(option);
     }
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.append(button('Players', 'Spēlētāji', showPlayers));
-    actions.append(button('Make lineup', 'Izveidot sastāvu', makeLineup, 'primary'));
-    body.append(choices, text('p', 'Correct answers earn points. Pass to keep them; a wrong answer loses points on this card.',
-      'Pareizas atbildes dod punktus. Pasējiet, lai tos saglabātu; nepareiza atbilde dzēš šīs kartes punktus.', 'instructions'), actions);
+    body.append(choices);
   }
 
   function makeLineup(): void {
@@ -157,63 +157,78 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
           name: `Team ${index + 1}`, symbol: ['✦', '◆', '●', '▲', '♥'][index] ?? '✦', members,
         }));
     lineup = shuffled(parties);
+    if (teamCount === 0) {
+      startLineup();
+      return;
+    }
     showLineup();
+  }
+
+  function startLineup(): void {
+    onStart(lineup.map((party, index) => ({
+      id: `party-${index}`, name: party.name.trim(), symbol: party.symbol, members: party.members, score: 0,
+    })), 'round-robin');
   }
 
   function showLineup(): void {
     const body = shell("Let's go!", 'Aiziet!');
-    const scroll = document.createElement('div');
-    scroll.className = 'lineup-scroll';
-    scroll.tabIndex = 0;
-    scroll.setAttribute('aria-label', 'Lineup, sastāvs');
     const ring = document.createElement('ol');
     ring.className = 'lineup-ring';
-    for (const [index, party] of lineup.entries()) {
+    const members = lineup.flatMap((party, index) => party.members.map(player => ({ player, index })));
+    for (const [position, { player, index }] of members.entries()) {
       const item = document.createElement('li');
-      const angle = 2 * Math.PI * index / lineup.length - Math.PI / 2;
-      item.style.left = `${50 + 40 * Math.cos(angle)}%`;
+      const angle = 2 * Math.PI * position / members.length - Math.PI / 2;
+      item.style.left = `${50 + 42 * Math.cos(angle)}%`;
       item.style.top = `${50 + 40 * Math.sin(angle)}%`;
+      item.style.backgroundColor = colors[index] ?? colors[0];
       const symbol = document.createElement('span');
       symbol.className = 'avatar';
-      symbol.textContent = party.symbol;
-      item.append(symbol);
-      if (teamCount > 0) {
-        const input = document.createElement('input');
-        input.value = party.name;
-        input.maxLength = 40;
-        input.setAttribute('aria-label', `Team name ${index + 1}, komandas nosaukums ${index + 1}`);
-        input.addEventListener('input', () => { party.name = input.value; });
-        item.append(input);
-      } else {
-        const name = document.createElement('strong');
-        name.textContent = party.name;
-        item.append(name);
-      }
-      if (teamCount > 0) {
-        const members = document.createElement('span');
-        members.textContent = party.members.map(player => `${player.avatar} ${player.name}`).join(' · ');
-        item.append(members);
-      }
+      symbol.textContent = player.avatar;
+      const name = document.createElement('strong');
+      name.textContent = `${index + 1}. ${player.name}`;
+      item.append(symbol, name);
       ring.append(item);
     }
-    scroll.append(ring);
+    const center = document.createElement('div');
+    center.className = 'lineup-center';
     const error = document.createElement('p');
     error.className = 'error';
     error.setAttribute('role', 'alert');
+    if (teamCount > 0) {
+      center.append(text('h2', 'Name your team', 'Nosauciet savu komandu'));
+      const names = document.createElement('div');
+      names.className = 'team-names';
+      for (const [index, party] of lineup.entries()) {
+        const group = document.createElement('label');
+        group.style.backgroundColor = colors[index] ?? colors[0];
+        const number = document.createElement('span');
+        number.textContent = `${index + 1}.`;
+        const input = document.createElement('input');
+        input.value = party.name;
+        input.setAttribute('aria-label', `Team name ${index + 1}, komandas nosaukums ${index + 1}`);
+        input.addEventListener('input', () => {
+          party.name = input.value;
+          if (lineup.some(item => !nameFits(item.name))) error.replaceChildren(nameError());
+          else error.replaceChildren();
+        });
+        group.append(number, input);
+        names.append(group);
+      }
+      center.append(names);
+    }
     const actions = document.createElement('div');
     actions.className = 'actions';
-    actions.append(button('Settings', 'Iestatījumi', showSettings));
-    if (teamCount > 0) actions.append(button('Shuffle teams', 'Pārlozēt komandas', makeLineup));
     actions.append(button("Let's go!", 'Aiziet!', () => {
-      if (lineup.some(party => !party.name.trim())) {
-        error.replaceChildren(label('Enter every team name.', 'Ierakstiet visu komandu nosaukumus.'));
+      if (lineup.some(party => !nameFits(party.name))) {
+        error.replaceChildren(nameError());
         return;
       }
-      onStart(lineup.map((party, index) => ({
-        id: `party-${index}`, name: party.name.trim(), symbol: party.symbol, members: party.members, score: 0,
-      })), 'round-robin');
+      startLineup();
     }, 'primary'));
-    body.append(scroll, error, actions);
+    const arena = document.createElement('div');
+    arena.className = 'lineup-arena';
+    arena.append(ring, center);
+    body.append(arena, error, actions);
   }
 
   showPlayers();

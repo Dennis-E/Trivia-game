@@ -6,6 +6,13 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+export function rankings(parties: readonly Party[]): { party: Party; rank: number }[] {
+  return parties.map(party => ({
+    party,
+    rank: 1 + parties.filter(other => other.score > party.score).length,
+  }));
+}
+
 export function createGame(parties: Party[], cardIds: string[], mode: Mode): GameState {
   assert(parties.length >= 2 && parties.length <= 10, 'A game needs 2 to 10 parties.');
   assert(new Set(parties.map(party => party.id)).size === parties.length, 'Party IDs must be unique.');

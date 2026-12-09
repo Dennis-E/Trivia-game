@@ -1,5 +1,6 @@
-import type { Card, LocalizedText, OpenCard, TrueFalseCard, WallLabel } from './types.ts';
+import type { AnswerField, Card, CatalogField, LocalizedText, OpenCard, QuestionCatalog, TrueFalseCard, WallLabel } from './types.ts';
 import type { Content } from './validate.ts';
+import { validateCatalog, validateFieldReview } from './validate.ts';
 import { importedCards } from './imported.ts';
 
 type Pair = readonly [string, string, string, string];
@@ -229,7 +230,7 @@ for (const index of [1, 3]) {
   for (const field of card.fields) [field.hint, field.solution] = [field.solution, field.hint];
 }
 
-export const content: Content = {
+const originalContent: Content = {
   categories,
   difficulties,
   cards: [
@@ -242,9 +243,9 @@ export const content: Content = {
   ],
 };
 
-export const alternativeCards: Card[] = importedCards.map(card => {
+const completedImports: Card[] = importedCards.map(card => {
   if (card.fields.length === 10) return card;
-  const original = content.cards.find(item =>
+  const original = originalContent.cards.find(item =>
     item.categoryId === card.categoryId && item.difficultyId === card.difficultyId);
   if (!original || original.type !== 'open' || card.type !== 'open') {
     throw new Error(`Cannot complete imported card ${card.id}.`);
@@ -255,3 +256,85 @@ export const alternativeCards: Card[] = importedCards.map(card => {
     fields: [...card.fields, ...original.fields.slice(0, 10 - card.fields.length)],
   };
 });
+
+// The original cards with the same concept share one wall position; the other
+// positions use the imported cards' different concepts.
+const originalConceptPosition: Record<string, string> = {
+  music: 'warmup', screen: 'warmup', sport: 'warmup',
+  world: 'warmup', science: 'brain', food: 'warmup',
+};
+
+function atConceptPosition(card: Card): Card {
+  const difficultyId = originalConceptPosition[card.categoryId];
+  if (!difficultyId) throw new Error(`Missing concept position for ${card.id}.`);
+  return card.difficultyId === difficultyId ? card : { ...card, difficultyId };
+}
+
+export const content: Content = {
+  categories,
+  difficulties,
+  cards: originalContent.cards.map(original => {
+    if (original.difficultyId === originalConceptPosition[original.categoryId]) return original;
+    const imported = completedImports.find(card =>
+      card.categoryId === original.categoryId && card.difficultyId === original.difficultyId);
+    if (!imported) throw new Error(`Missing different question concept for ${original.id}.`);
+    return imported;
+  }),
+};
+
+export const alternativeCards: Card[] = [
+  ...originalContent.cards
+    .filter(card => card.difficultyId !== originalConceptPosition[card.categoryId])
+    .map(atConceptPosition),
+  ...completedImports.filter(card => card.difficultyId === originalConceptPosition[card.categoryId]),
+];
+
+export function deriveReviewedCatalog(catalog: QuestionCatalog, today: string): Content & { exclusions: string[] } {
+  const structuralErrors = validateCatalog(catalog);
+  if (structuralErrors.length) throw new Error(`Invalid catalog: ${structuralErrors.join('; ')}`);
+  const fields = new Map(catalog.fields.map(field => [field.id, field]));
+  const categories = catalog.categories.filter(category => category.editorialStatus === 'active');
+  const activeIds = new Set(categories.map(category => category.id));
+  const exclusions: string[] = [];
+  const cards: Card[] = [];
+  function answer(field: CatalogField): AnswerField {
+    return {
+      id: field.id, hint: field.hint, solution: field.solution, variants: field.variants,
+      sources: field.sources.map(source => source.url),
+      ...(field.fact === undefined ? {} : { fact: field.fact }),
+    };
+  }
+  for (const card of catalog.cards) {
+    if (!activeIds.has(card.categoryId)) {
+      exclusions.push(`${card.id}: category is not active`);
+      continue;
+    }
+    const referenced = card.fieldIds.map(id => {
+      const field = fields.get(id);
+      if (!field) throw new Error(`${card.id}: missing field ${id}`);
+      return field;
+    });
+    const errors = referenced.flatMap(field => validateFieldReview(catalog, field, today));
+    if (errors.length) {
+      exclusions.push(...errors.map(error => `${card.id}: ${error}`));
+      continue;
+    }
+    const common = {
+      id: card.id, categoryId: card.categoryId, difficultyId: card.difficultyId, prompt: card.prompt,
+    };
+    if (card.type === 'true-false') {
+      cards.push({ ...common, type: 'true-false', fields: referenced.map(field => {
+        if (typeof field.truth !== 'boolean') throw new Error(`${card.id}: ${field.id} has no truth value`);
+        return { ...answer(field), truth: field.truth };
+      }) });
+    } else {
+      cards.push({ ...common, type: 'open', fields: referenced.map(answer) });
+    }
+  }
+  return structuredClone({
+    categories: categories.map(({ id, name }) => ({ id, name })),
+    difficulties: catalog.difficulties,
+    cards,
+    exclusions,
+  });
+}

@@ -4,6 +4,15 @@ export interface Player {
   avatar: string;
 }
 
+export const NAME_LIMIT = 16;
+export const NAME_WIDTH_LIMIT = 78;
+
+export function validName(name: string, measure?: (value: string) => number): boolean {
+  const trimmed = name.trim();
+  return trimmed.length > 0 && trimmed.length <= NAME_LIMIT &&
+    (!measure || measure(trimmed) <= NAME_WIDTH_LIMIT);
+}
+
 export function validTeamCounts(playerCount: number): number[] {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 10) {
     throw new Error('A game needs 2 to 10 players.');

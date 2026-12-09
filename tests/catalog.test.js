@@ -174,23 +174,59 @@ test('wordplay reversals and anagrams use exactly the given letters', () => {
   }
 });
 
-test('new mathematics questions have the correct calculated answers', () => {
+test('maths cards vary the ten tasks instead of repeating one template', () => {
   const bank = JSON.parse(readFileSync(new URL('../src/content/bank.json', import.meta.url), 'utf8'));
-  const fields = bank.fields.filter(field => field.categoryId === 'puzzles');
-  assert.equal(fields.length, 100);
-  for (const field of fields) {
-    const numbers = field.hint.en.match(/\d+/g).map(Number);
-    let expected;
-    switch (field.conceptId) {
-      case 'puzzles:products': expected = numbers[0] * numbers[1]; break;
-      case 'puzzles:percentages': expected = numbers[0] / 10; break;
-      case 'puzzles:fractions': expected = numbers[0] / 4; break;
-      case 'puzzles:sequences': expected = numbers[2] + numbers[2] - numbers[1]; break;
-      case 'puzzles:time-conversion': expected = numbers[0] * 60; break;
-      default: assert.fail(`Unexpected mathematics concept: ${field.conceptId}`);
-    }
-    assert.equal(field.solution.en, String(expected), field.id);
-    assert.equal(field.solution.lv, String(expected), field.id);
+  const fields = new Map(bank.fields.map(field => [field.id, field]));
+  const cards = bank.cards.filter(card => card.categoryId === 'puzzles');
+  assert.equal(bank.fields.filter(field => field.categoryId === 'puzzles').length, 100);
+  for (const card of cards) {
+    const hints = card.fieldIds.map(id => fields.get(id).hint.en.toLowerCase());
+    assert.equal(hints.length, 10, card.id);
+    assert.equal(new Set(hints).size, 10, card.id);
+  }
+
+  const cardHints = id => bank.cards.find(card => card.id === id).fieldIds.map(fieldId => fields.get(fieldId).hint.en);
+  const percentageTypes = cardHints('puzzles:percentages:card-2').map(hint =>
+    /what number\?|original price/i.test(hint) ? 'find-base' :
+      /what percentage|percentage increase/i.test(hint) ? 'find-rate' :
+        /increase|discount|tax/i.test(hint) ? 'change' : 'find-part');
+  assert.ok(new Set(percentageTypes).size >= 3);
+
+  const fractionHints = cardHints('puzzles:fractions:card-2');
+  assert.ok(fractionHints.some(hint => /simplify/i.test(hint)));
+  assert.ok(fractionHints.some(hint => hint.includes('+')));
+  assert.ok(fractionHints.some(hint => hint.includes('−')));
+  assert.ok(fractionHints.some(hint => hint.includes('÷')));
+  assert.ok(fractionHints.some(hint => /what fraction/i.test(hint)));
+
+  for (const cardId of ['puzzles:sequences:card-1', 'puzzles:sequences:card-2']) {
+    const differencePatterns = cardHints(cardId).map(hint => {
+      const values = hint.match(/\d+/g).map(Number);
+      return values.slice(1).map((value, index) => value - values[index]).join(',');
+    });
+    assert.ok(new Set(differencePatterns).size >= 8, cardId);
+  }
+
+  const masterHints = [
+    ...cardHints('puzzles:time-conversion:card-1'),
+    ...cardHints('puzzles:time-conversion:card-2'),
+  ];
+  assert.ok(masterHints.some(hint => /\bd\b/.test(hint)));
+  assert.ok(masterHints.some(hint => /\bfrom\b/i.test(hint)));
+  assert.ok(masterHints.some(hint => /[+−×]/.test(hint)));
+  assert.ok(masterHints.some(hint => /\bs\b/.test(hint)));
+  assert.ok(masterHints.some(hint => /[2-9]\s*d\b/.test(hint)));
+
+  for (const [id, answer] of [
+    ['puzzles:products:18', '36'],
+    ['puzzles:percentages:14', '138'],
+    ['puzzles:fractions:13', '5/6'],
+    ['puzzles:sequences:15', '120'],
+    ['puzzles:time-conversion:12', '14892'],
+    ['puzzles:time-conversion:16', '9900'],
+  ]) {
+    assert.equal(fields.get(id).solution.en, answer, id);
+    assert.ok(fields.get(id).solution.lv, id);
   }
 });
 

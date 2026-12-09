@@ -68,3 +68,9 @@ The five original cards of each category share the first position, except scienc
 The six legacy positions, five mathematics positions and one animal position with alternatives are randomly selected; the other positions currently have one card each. New games can therefore reuse questions, particularly from those fixed positions. No previous game is stored, so repeats between separate games are not prevented.
 
 The concept matrix and structural checks do not verify factual accuracy, source relevance, translation quality, or the real-world difficulty of the questions. Field-by-field review remains open.
+
+## Question-variety audit
+
+The original maths sets repeated one operation template across all ten fields: multiplication facts, 10% calculations, quarter-of calculations, arithmetic sequences with a fixed step, and minutes-to-seconds conversions. These are now varied within each ten-field set. The five-star time questions include mixed units, elapsed-time comparisons, and multi-step arithmetic; fractions, percentages, and sequences also use different operations and patterns. The new Latvian prompts and answers still need independent language review.
+
+This is not a full five-star difficulty calibration. Several other five-star sets remain mostly direct recall or lookup (for example SI prefixes, musical intervals, animal sounds, and Bonn districts); the star label alone is not evidence that a question needs multi-step reasoning. Those sets need a separate editorial pass with claim-level source and translation checks before being described as harder or approved.

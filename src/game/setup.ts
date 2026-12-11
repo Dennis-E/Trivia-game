@@ -5,12 +5,10 @@ export interface Player {
 }
 
 export const NAME_LIMIT = 16;
-export const NAME_WIDTH_LIMIT = 78;
 
-export function validName(name: string, measure?: (value: string) => number): boolean {
+export function validName(name: string): boolean {
   const trimmed = name.trim();
-  return trimmed.length > 0 && trimmed.length <= NAME_LIMIT &&
-    (!measure || measure(trimmed) <= NAME_WIDTH_LIMIT);
+  return trimmed.length > 0 && trimmed.length <= NAME_LIMIT;
 }
 
 export function validTeamCounts(playerCount: number): number[] {

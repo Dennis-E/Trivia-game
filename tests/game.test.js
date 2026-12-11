@@ -9,6 +9,7 @@ const step = (state, action) => transition(state, action, state.revision);
 const start = (mode = 'round-robin', count = 2) => step(createGame(parties(count), cards, mode), { type: 'choose-card', cardId: cards[0], fields });
 const answer = (state, field, correct) => {
   state = step(state, { type: 'select-field', fieldId: fields[field], kind: 'open' });
+  state = step(state, { type: 'reveal-answer' });
   return step(state, { type: 'judge', correct });
 };
 
@@ -26,9 +27,13 @@ test('competition rankings share places without changing parties', () => {
   }
 });
 
-test('a selected field reveals immediately and records its party once', () => {
+test('selecting a field keeps the answer hidden until explicit reveal and records judgment once', () => {
   let state = start();
   state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'true-false' });
+  assert.equal(state.phase, 'selected');
+  assert.equal(state.card.selectedField, fields[0]);
+  assert.throws(() => step(state, { type: 'judge', correct: true }));
+  state = step(state, { type: 'reveal-answer' });
   assert.equal(state.phase, 'revealed');
   assert.equal(state.card.provisional.A, 0);
   state = step(state, { type: 'judge', correct: true });
@@ -40,8 +45,10 @@ test('a selected field reveals immediately and records its party once', () => {
 test('incorrect answers keep earlier field ownership and advance to the next active party', () => {
   let state = start('round-robin', 3);
   state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'open' });
+  state = step(state, { type: 'reveal-answer' });
   state = step(state, { type: 'judge', correct: true });
   state = step(state, { type: 'select-field', fieldId: fields[1], kind: 'open' });
+  state = step(state, { type: 'reveal-answer' });
   state = step(state, { type: 'judge', correct: false });
   assert.equal(state.card.current, 'C');
   assert.deepEqual(state.card.results[fields[0]], { outcome: 'correct', partyId: 'A' });
@@ -106,6 +113,7 @@ test('three rounds maintain fixed choice order and consume distinct cards for 2â
 test('revealed answer cannot be passed or judged twice, including after serialization', () => {
   let state = start();
   state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'open' });
+  state = step(state, { type: 'reveal-answer' });
   state = JSON.parse(JSON.stringify(state));
   assert.throws(() => step(state, { type: 'pass' }));
   state = step(state, { type: 'judge', correct: true });
@@ -127,9 +135,30 @@ test('true/false is judged manually and a single remaining party can continue', 
   let state = start();
   state = step(state, { type: 'pass' });
   state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'true-false' });
+  state = step(state, { type: 'reveal-answer' });
   state = step(state, { type: 'judge', correct: true });
   assert.equal(state.card.current, 'B');
   assert.equal(state.card.provisional.B, 1);
   state = step(state, { type: 'pass' });
   assert.equal(state.parties[1].score, 1);
+});
+
+test('selected clue can be returned without scoring and stale reveal cannot be repeated', () => {
+  let state = start();
+  state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'open' });
+  const selectedRevision = state.revision;
+  state = step(state, { type: 'return-to-selection' });
+  assert.equal(state.phase, 'select');
+  assert.equal(state.card.selectedField, null);
+  assert.deepEqual(state.card.usedFields, []);
+  assert.deepEqual(state.card.provisional, { A: 0, B: 0 });
+  assert.throws(() => transition(state, { type: 'reveal-answer' }, selectedRevision));
+  state = step(state, { type: 'select-field', fieldId: fields[0], kind: 'open' });
+  state = step(state, { type: 'reveal-answer' });
+  assert.throws(() => step(state, { type: 'reveal-answer' }));
+  state = step(state, { type: 'return-to-selection' });
+  assert.equal(state.phase, 'select');
+  assert.equal(state.card.selectedField, null);
+  assert.deepEqual(state.card.usedFields, []);
+  assert.deepEqual(state.card.provisional, { A: 0, B: 0 });
 });

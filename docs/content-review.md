@@ -2,6 +2,19 @@
 
 The playable inventory is `src/content/bank.json`: 1,117 distinct field IDs across 16 categories and 114 candidate cards. Each game draws six categories, 30 cards and 300 fields. The original 300 fields in `src/content/catalog.ts` and 257 imported fields in `src/content/imported.ts` remain migration references; the running game no longer imports either inventory. Automated tests validate the wall, field count, required bilingual text, answer structure and source URL syntax.
 
+## Release gates (recorded baseline)
+
+| Gate | Current evidence and status |
+|---|---|
+| Playable question inventory | 1,117 fields. The documented 1,500-question goal remains unmet. |
+| Picture questions | 29 pictured fields in four categories; the target of 100 picture questions across five visual concepts (at least 20 per concept) is unmet. The existing authoring goal separately describes 100 **new** image questions, of which 90 remain outstanding; do not conflate that with the 29-field current inventory. |
+| Facts, answer variants, and source relevance | Independent claim-level review is incomplete. URL validity and article-title checks do not prove that a source supports its specific answer. |
+| English/Latvian translation | Independent review remains incomplete, including the newer draft material. |
+| Image reuse and rights | Catalog records contain per-image provenance, but that alone is not proof of permission or third-party rights. Confirm the specific source, license, attribution, modifications, and applicable rights for each asset before adding or distributing image content. |
+| Difficulty stars | Not calibrated. Star labels must not be presented as evidence-based difficulty ratings. |
+
+These are content/release gates, separate from the UX redesign. The responsive and gameplay changes may ship while these gaps remain visible; they do not authorize new trivia, translations, factual claims, rights metadata, or claims of approval.
+
 On 2026-12-08, the 198 distinct Wikipedia article titles in an earlier catalog version were checked via the Wikimedia API, following redirects. All resolved to existing articles rather than disambiguation pages. Several music links were subsequently made more specific and still need to be rechecked. This title check does not prove that the linked page loads in every environment or supports the associated answer. A subsequent automated article-text check was interrupted by the Wikimedia API rate limit and is not a completed review.
 
 On the same date, 174 Wikipedia titles used for imported fields were checked through the API. One disambiguation link was replaced with the specific Calvados article. Missing links in the supplied catalog were supplemented with topic references, including the NIST metric-prefix reference for calculation questions. These checks do not establish that each reference supports its particular answer.

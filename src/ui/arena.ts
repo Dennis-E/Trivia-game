@@ -15,13 +15,8 @@ export function createArena(root: HTMLElement): HTMLElement {
   const alert = document.createElement('p');
   alert.className = 'arena-error';
   alert.setAttribute('role', 'alert');
-  const notice = document.createElement('div');
-  notice.className = 'size-notice';
-  notice.append(label('Use a landscape window of at least 1280 × 720 pixels.', 'Izmantojiet ainavas logu vismaz 1280 × 720 pikseļu izmērā.'));
   const content = document.createElement('div');
   content.className = 'arena-content';
-  let previousFocus: HTMLElement | null = null;
-  let supported = true;
 
   function updateFullscreen(): void {
     const active = Boolean(document.fullscreenElement);
@@ -30,17 +25,6 @@ export function createArena(root: HTMLElement): HTMLElement {
       : 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5');
     fullscreen.setAttribute('aria-label', active ? 'Exit fullscreen, iziet no pilnekrāna' : 'Fullscreen, pilnekrāns');
     fullscreen.setAttribute('aria-pressed', String(active));
-  }
-  function updateSize(): void {
-    const fits = window.innerWidth >= 1280 && window.innerHeight >= 720 && window.innerWidth > window.innerHeight;
-    if (supported && !fits && content.contains(document.activeElement)) {
-      previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    }
-    content.hidden = !fits;
-    content.inert = !fits;
-    notice.hidden = fits;
-    if (!supported && fits && previousFocus?.isConnected) previousFocus.focus();
-    supported = fits;
   }
   fullscreen.addEventListener('click', async () => {
     try {
@@ -54,10 +38,8 @@ export function createArena(root: HTMLElement): HTMLElement {
     }
   });
   document.addEventListener('fullscreenchange', updateFullscreen);
-  window.addEventListener('resize', updateSize);
-  arena.append(fullscreen, alert, notice, content);
+  arena.append(fullscreen, alert, content);
   root.replaceChildren(arena);
   updateFullscreen();
-  updateSize();
   return content;
 }

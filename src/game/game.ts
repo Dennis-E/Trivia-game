@@ -94,7 +94,16 @@ export function transition(previous: GameState, action: Action, expectedRevision
       assert(state.phase === 'select', 'A field cannot be selected now.');
       assert(card.fields.includes(action.fieldId) && !card.usedFields.includes(action.fieldId), 'Field is unavailable.');
       card.selectedField = action.fieldId;
+      state.phase = 'selected';
+      break;
+    case 'reveal-answer':
+      assert(state.phase === 'selected' && card.selectedField !== null, 'No selected answer is ready to reveal.');
       state.phase = 'revealed';
+      break;
+    case 'return-to-selection':
+      assert(state.phase === 'selected' || state.phase === 'revealed', 'There is no pending clue to return from.');
+      card.selectedField = null;
+      state.phase = 'select';
       break;
     case 'judge':
       assert(state.phase === 'revealed', 'An answer cannot be judged now.');

@@ -98,3 +98,94 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3
 .podium-place.winner { font-size: 18px; font-weight: 900; }
 @keyframes sparkle { from { opacity: .5; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .result-dialog::before, .result-dialog::after { animation: none; } }
+
+html[data-language="en"] .bilingual > [lang="lv"],
+html[data-language="lv"] .bilingual > [lang="en"] { display: none; }
+html[data-language="en"] .flag-lv,
+html[data-language="lv"] .flag-en { display: none; }
+body, main { overflow-x: hidden; }
+main { min-height: 100dvh; }
+.arena { height: auto; min-height: calc(100dvh - 28px); }
+.arena-content { height: auto; min-height: calc(100dvh - 52px); }
+.panel { overflow-wrap: anywhere; }
+.language-choice { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.language-choice select { min-height: 44px; max-width: 100%; padding: 5px 8px; color: #182b3d; background: white; border: 1px solid #8799a6; border-radius: 6px; font: inherit; }
+input, button { min-height: 44px; }
+.avatar-picker button { min-height: 44px; }
+.game-header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.score-list { flex-basis: 100%; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.score-item { align-items: flex-start; }
+.score-values { display: grid; gap: 3px; }
+.score-banked, .score-risk { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+.score-risk { color: #7d241b; font-weight: 800; }
+.storage-warning { color: #7d241b; font-weight: 700; }
+.feedback { padding: 8px; color: #173a28; background: #e5f4e8; border-left: 4px solid #27724b; font-weight: 700; white-space: pre-line; }
+.tile-description { display: none; }
+.board-scroll, .ring-scroll { overflow: auto; overscroll-behavior: contain; }
+.answer-instruction { flex: 1 1 100%; font-weight: 800; }
+.action-explanation { max-width: 70ch; }
+.start-overlay { position: fixed; z-index: 20; inset: 0; border-radius: 0; padding: 12px; }
+.start-dialog { min-width: min(20rem, 90vw); width: min(900px, 94vw); max-height: 92dvh; overflow: auto; }
+.picture-dialog { width: min(900px, 94vw); }
+.result-dialog { width: min(900px, 94vw); }
+.podium { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.player-heading, .player-row { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, auto); }
+.players { width: 100%; grid-template-columns: minmax(0, 600px); }
+.player-row { min-width: 0; }
+.player-row input, .team-names input { overflow-wrap: anywhere; }
+.lineup-ring li { overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  main { padding: 4px; }
+  .arena { min-height: calc(100dvh - 8px); padding: 8px; border-radius: 10px; }
+  .arena-content { min-height: calc(100dvh - 24px); }
+  .hero { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 5px 12px; padding: 0 42px 8px 0; }
+  .hero .subtitle { flex: 1 1 100%; }
+  h1 { font-size: 24px; }
+  .panel { padding: 8px; }
+  .player-heading { display: none; }
+  .player-row { grid-template-columns: 1.8rem minmax(0, 1fr) minmax(0, auto); gap: 4px; }
+  .avatar-picker { flex-wrap: wrap; justify-content: center; }
+  .avatar { font-size: 28px; }
+  .competition { height: auto; justify-content: stretch; }
+  .competition button { flex: 1 1 100%; min-width: 0; padding: 12px; }
+  .lineup-arena { display: flex; flex-direction: column; height: auto; min-height: 0; gap: 12px; }
+  .lineup-ring { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; border: 0; border-radius: 0; }
+  .lineup-ring li { position: relative; inset: auto !important; transform: none; width: auto; min-height: 52px; }
+  .lineup-center { position: relative; inset: auto; transform: none; width: 100%; }
+  .team-names label { flex: 1 1 100%; width: auto; }
+  .game-header { align-items: flex-start; }
+  .game-header h1 { flex: 1 1 100%; }
+  .game-header .language-choice { flex: 1 1 auto; }
+  .new-game { flex: 1 1 auto; }
+  .score-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .score-item { padding: 5px; }
+  .score-avatar { font-size: 26px; }
+  .score-name { min-width: 0; overflow-wrap: anywhere; }
+  .game-panel { flex: 0 0 auto; }
+  .board-scroll, .ring-scroll { flex: 0 0 auto; overflow: visible; }
+  .board { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(5.5rem, auto); gap: 5px; }
+  .board-heading, .level-heading { display: none; }
+  .tile, .tile-used { min-height: 5.5rem; height: auto; padding: 5px; gap: 2px; font-size: 14px; text-align: center; }
+  .tile-description { display: grid; gap: 2px; font-size: 14px; font-weight: 600; }
+  .tile-stars { font-size: 16px; }
+  .answer-ring { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(6rem, auto); gap: 6px; }
+  .answer-cell { min-height: 6rem; padding: 4px; }
+  .answer-cell[style] { grid-row: auto !important; grid-column: auto !important; }
+  .card-prompt { grid-area: auto; grid-column: 1 / -1; min-height: 8rem; border-radius: 12px; font-size: 18px; }
+  .picture-field { flex-direction: column; }
+  .picture-preview { width: 100%; min-height: 4rem; }
+  .picture-preview .picture img { max-height: 10rem; }
+  .field-button { min-height: 5rem; line-height: 1.2; }
+  .card-controls { align-items: stretch; }
+  .card-controls button { flex: 1 1 auto; }
+  .start-dialog { padding: 16px; }
+  .result-dialog::before, .result-dialog::after { font-size: 26px; }
+  .podium { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 900px) and (min-height: 650px) and (orientation: landscape) {
+  .arena { height: calc(100dvh - 28px); }
+  .arena-content { height: 100%; min-height: 0; }
+  .arena-content > .panel, .game-view > .panel { flex: 1 1 auto; min-height: 0; }
+}

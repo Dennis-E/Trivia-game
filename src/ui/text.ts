@@ -1,4 +1,17 @@
 import type { LocalizedText } from '../content/types.ts';
+import type { LanguagePreference } from '../game/types.ts';
+
+let preference: LanguagePreference = 'both';
+
+export function setLanguagePreference(value: LanguagePreference): void {
+  preference = value;
+  document.documentElement.dataset.language = value;
+  document.documentElement.lang = value === 'lv' ? 'lv' : 'en';
+}
+
+export function getLanguagePreference(): LanguagePreference {
+  return preference;
+}
 
 export function bilingual(value: LocalizedText): HTMLElement {
   const wrapper = document.createElement('span');

@@ -1,5 +1,6 @@
 export type Mode = 'round-robin';
-export type Phase = 'wall' | 'select' | 'revealed' | 'summary' | 'finished';
+export type Phase = 'wall' | 'select' | 'selected' | 'revealed' | 'summary' | 'finished';
+export type LanguagePreference = 'en' | 'lv' | 'both';
 
 export interface Party {
   id: string;
@@ -39,6 +40,8 @@ export interface GameState {
 export type Action =
   | { type: 'choose-card'; cardId: string; fields: string[] }
   | { type: 'select-field'; fieldId: string; kind: 'open' | 'true-false' }
+  | { type: 'reveal-answer' }
+  | { type: 'return-to-selection' }
   | { type: 'judge'; correct: boolean }
   | { type: 'pass' }
   | { type: 'next-card' };

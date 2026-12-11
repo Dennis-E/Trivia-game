@@ -1,10 +1,23 @@
 import type { CardState, FieldResult, GameState, Party } from './types.ts';
+import type { LanguagePreference } from './types.ts';
+import type { AnswerField, Card, ImageClue, LocalizedText } from '../content/types.ts';
+import type { Content } from '../content/validate.ts';
+import { validateContent } from '../content/validate.ts';
 
-const KEY = 'quizrunde.game';
+export const SESSION_STORAGE_KEY = 'quizrunde.game';
+const KEY = SESSION_STORAGE_KEY;
 const VERSION = 2;
+const SESSION_VERSION = 3;
 const phases = ['wall', 'select', 'open-selected', 'open-revealed', 'true-false', 'streak-decision', 'summary', 'finished'];
+const languages: LanguagePreference[] = ['en', 'lv', 'both'];
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
+type SessionStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export interface GameSession {
+  game: GameState;
+  content: Content;
+  language: LanguagePreference;
+}
 type LegacyCard = Omit<CardState, 'results'>;
 type LegacyGame = Omit<GameState, 'mode' | 'phase' | 'card'> & {
   mode: 'round-robin' | 'streak';
@@ -86,8 +99,10 @@ function validLegacy(value: unknown): value is LegacyGame {
 
 function validGame(value: unknown): value is GameState {
   if (!isRecord(value) || value.mode !== 'round-robin' ||
-      !['wall', 'select', 'revealed', 'summary', 'finished'].includes(String(value.phase))) return false;
-  const legacyView = { ...value, phase: value.phase === 'revealed' ? 'open-revealed' : value.phase };
+      !['wall', 'select', 'selected', 'revealed', 'summary', 'finished'].includes(String(value.phase))) return false;
+  const legacyPhase = value.phase === 'selected' ? 'open-selected'
+    : value.phase === 'revealed' ? 'open-revealed' : value.phase;
+  const legacyView = { ...value, phase: legacyPhase };
   if (!validLegacy(legacyView) || !Array.isArray(value.parties) || !value.parties.every(party)) return false;
   const colors = value.parties.map(p => p.color);
   const parties = value.parties;
@@ -102,6 +117,54 @@ function validGame(value: unknown): value is GameState {
     if (result.outcome === 'correct') return typeof result.partyId === 'string' && parties.some(p => p.id === result.partyId);
     return (result.outcome === 'incorrect' || result.outcome === 'unknown') && result.partyId === undefined;
   });
+}
+
+function localized(value: unknown): value is LocalizedText {
+  return isRecord(value) && typeof value.en === 'string' && value.en.trim().length > 0 &&
+    typeof value.lv === 'string' && value.lv.trim().length > 0;
+}
+
+function image(value: unknown): value is ImageClue {
+  if (!isRecord(value) || typeof value.asset !== 'string' || !localized(value.description) || !isRecord(value.provenance)) return false;
+  const provenance = value.provenance;
+  return ['creator', 'sourceUrl', 'license', 'licenseUrl', 'attribution', 'modifications', 'evidence', 'sha256']
+    .every(key => typeof provenance[key] === 'string');
+}
+
+function answerField(value: unknown): value is AnswerField {
+  if (!isRecord(value) || typeof value.id !== 'string' || !value.id ||
+      !localized(value.hint) || !localized(value.solution) || !Array.isArray(value.variants) ||
+      !value.variants.every(localized) || !Array.isArray(value.sources) ||
+      !value.sources.every(source => typeof source === 'string') ||
+      (value.fact !== undefined && !localized(value.fact)) ||
+      (value.image !== undefined && !image(value.image))) return false;
+  return true;
+}
+
+function content(value: unknown): value is Content {
+  if (!isRecord(value) || !Array.isArray(value.categories) || !Array.isArray(value.difficulties) || !Array.isArray(value.cards)) return false;
+  const labels = (items: unknown[]): boolean => items.every(item =>
+    isRecord(item) && typeof item.id === 'string' && localized(item.name));
+  if (!labels(value.categories) || !labels(value.difficulties)) return false;
+  const cardsValid = value.cards.every(card =>
+    isRecord(card) && typeof card.id === 'string' && typeof card.categoryId === 'string' &&
+    typeof card.difficultyId === 'string' && (card.type === 'open' || card.type === 'true-false') &&
+    localized(card.prompt) && Array.isArray(card.fields) && card.fields.every(field =>
+      answerField(field) && (card.type !== 'true-false' || (isRecord(field) && typeof field.truth === 'boolean'))));
+  if (!cardsValid) return false;
+  return validateContent(value as unknown as Content).length === 0;
+}
+
+function validSession(value: unknown): value is { version: 3; game: GameState; content: Content; language: LanguagePreference } {
+  if (!isRecord(value) || value.version !== SESSION_VERSION || !languages.includes(value.language as LanguagePreference) ||
+      !validGame(value.game) || !content(value.content)) return false;
+  const wallIds = value.content.cards.map(card => card.id);
+  if (wallIds.length !== 30 || value.game.cardIds.some((id, index) => id !== wallIds[index])) return false;
+  const active = value.game.card;
+  if (!active) return true;
+  const selectedCard = value.content.cards.find(card => card.id === active.cardId);
+  return Boolean(selectedCard && selectedCard.fields.length === active.fields.length &&
+    selectedCard.fields.every((field, index) => field.id === active.fields[index]));
 }
 
 function migrate(game: LegacyGame): GameState {
@@ -155,4 +218,29 @@ export function loadGame(storage: Store): GameState | null {
   if (saved.version !== VERSION) throw new Error('Unsupported saved game version.');
   if (!validGame(saved.game)) throw new Error('Invalid saved game state.');
   return saved.game;
+}
+
+export function saveSession(storage: SessionStore, session: GameSession): void {
+  const envelope = { version: SESSION_VERSION, ...session };
+  if (!validSession(envelope)) throw new Error('Invalid game session; nothing was saved.');
+  storage.setItem(KEY, JSON.stringify(envelope));
+}
+
+export function loadSession(storage: Pick<Storage, 'getItem'>): GameSession | null {
+  const raw = storage.getItem(KEY);
+  if (raw === null) return null;
+  let saved: unknown;
+  try {
+    saved = JSON.parse(raw);
+  } catch (error) {
+    throw new Error('Saved game contains invalid JSON.', { cause: error });
+  }
+  if (!isRecord(saved)) throw new Error('Invalid saved game session.');
+  if (saved.version !== SESSION_VERSION) throw new Error('Saved game does not include a supported wall snapshot.');
+  if (!validSession(saved)) throw new Error('Saved game session is invalid or inconsistent.');
+  return { game: saved.game, content: saved.content, language: saved.language };
+}
+
+export function clearSession(storage: Pick<Storage, 'removeItem'>): void {
+  storage.removeItem(KEY);
 }

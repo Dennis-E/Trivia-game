@@ -1,7 +1,7 @@
 import { changeAvatar, makeTeams, shuffled, validName, validTeamCounts, NAME_LIMIT } from '../game/setup.ts';
 import type { Player } from '../game/setup.ts';
-import type { Mode, Party } from '../game/types.ts';
-import { label } from './text.ts';
+import type { LanguagePreference, Mode, Party } from '../game/types.ts';
+import { label, setLanguagePreference } from './text.ts';
 import { colors } from './colors.ts';
 
 const avatars = ['🦊', '🚀', '🌵', '🐼', '🤖', '🍕', '🦉', '👑', '🌈', '🐸', '🎸', '🍉', '🐙', '🧙', '🌻', '🦄', '⚽', '🍄', '🐧', '🎩', '🐢', '🎃', '🍓', '🐬'] as const;
@@ -23,15 +23,18 @@ function text(tag: 'p' | 'h1' | 'h2', en: string, lv: string, className = ''): H
   return result;
 }
 
-export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: Mode) => void, group?: Player[]): void {
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Name width measurement is unavailable.');
-  context.font = '700 14px system-ui';
-  const nameFits = (name: string): boolean => validName(name, value => context.measureText(value).width);
+export function showSetup(
+  root: HTMLElement,
+  onStart: (parties: Party[], mode: Mode, language: LanguagePreference) => void,
+  group?: Player[],
+  initialLanguage: LanguagePreference = 'both',
+  onLanguageChange: (language: LanguagePreference) => void = () => undefined,
+): void {
+  let language = initialLanguage;
+  setLanguagePreference(language);
   const nameError = (): HTMLElement => label(
-    `Names need 1–${NAME_LIMIT} characters and must fit the available space.`,
-    `Vārdiem jābūt 1–${NAME_LIMIT} rakstzīmju gariem un jāietilpst pieejamajā vietā.`);
+    `Names must contain 1–${NAME_LIMIT} characters.`,
+    `Vārdiem jābūt 1–${NAME_LIMIT} rakstzīmju gariem.`);
   let players: Player[] = group?.map((player, index) => ({ ...player, id: String(index) })) ?? [
     { id: '0', name: '', avatar: avatars[0] }, { id: '1', name: '', avatar: avatars[1] },
   ];
@@ -44,11 +47,34 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
     const header = document.createElement('header');
     header.className = 'hero';
     const brand = document.createElement('h1');
-    brand.textContent = 'Best game ever';
+    brand.append(label('Trivia Party', 'Viktorīnas ballīte'));
     header.append(brand, text('p', en, lv, 'subtitle'));
     const body = document.createElement('section');
     body.className = 'panel';
     root.append(header, body);
+    const languageLabel = document.createElement('label');
+    languageLabel.className = 'language-choice';
+    languageLabel.append(label('Language', 'Valoda'));
+    const languageSelect = document.createElement('select');
+    languageSelect.setAttribute('aria-label', 'Language, valoda');
+    for (const [value, name] of [
+      ['en', 'English / Angļu'],
+      ['lv', 'Latvian / Latviešu'],
+      ['both', 'Both / Abas'],
+    ] as const) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = name;
+      languageSelect.append(option);
+    }
+    languageSelect.value = language;
+    languageSelect.addEventListener('change', () => {
+      language = languageSelect.value as LanguagePreference;
+      setLanguagePreference(language);
+      onLanguageChange(language);
+    });
+    languageLabel.append(languageSelect);
+    header.append(languageLabel);
     return body;
   }
 
@@ -62,7 +88,10 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
   }
 
   function showPlayers(): void {
-    const body = shell('Gather your players', 'Sapulcējiet spēlētājus');
+    const body = shell(
+      'A trivia game for 2–10 players. Add names, then choose individual or team play.',
+      'Viktorīnas spēle 2–10 spēlētājiem. Pievienojiet vārdus, pēc tam izvēlieties individuālu vai komandu spēli.',
+    );
     const heading = document.createElement('div');
     heading.className = 'player-heading';
     heading.append(document.createElement('span'), label('Name', 'Vārds'), label('Avatar', 'Tēls'));
@@ -83,21 +112,7 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
       input.setAttribute('aria-label', `Name ${index + 1}, vārds ${index + 1}`);
       input.addEventListener('input', () => {
         player.name = input.value;
-        if (players.some(item => item.name.trim() && !nameFits(item.name))) {
-          error.replaceChildren(nameError());
-        } else error.replaceChildren();
-        if (players.at(-1) === player && player.name.trim()) {
-          const added = addPlayer();
-          if (added) appendRow(added, players.length - 1);
-        }
-      });
-      input.addEventListener('keydown', event => {
-        if (event.key !== 'Tab' || event.shiftKey || !player.name.trim()) return;
-        const next = list.querySelector<HTMLInputElement>(`.player-row:nth-child(${index + 2}) input`);
-        if (next) {
-          event.preventDefault();
-          next.focus();
-        }
+        error.replaceChildren();
       });
       const avatar = document.createElement('div');
       avatar.className = 'avatar-picker';
@@ -114,15 +129,28 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
       row.append(number, input, avatar);
       list.append(row);
     }
-    if (players.at(-1)?.name.trim() && players.length < 10) addPlayer();
     players.forEach(appendRow);
+    const add = button(
+      players.length < 10 ? `Add player (${players.length}/10)` : 'Maximum 10 players',
+      players.length < 10 ? `Pievienot spēlētāju (${players.length}/10)` : 'Maksimums 10 spēlētāji',
+      () => {
+        const player = addPlayer();
+        if (!player) return;
+        appendRow(player, players.length - 1);
+        list.querySelector<HTMLInputElement>(`.player-row:nth-child(${players.length}) input`)?.focus();
+        add.disabled = players.length >= 10;
+        add.replaceChildren(label(
+          players.length < 10 ? `Add player (${players.length}/10)` : 'Maximum 10 players',
+          players.length < 10 ? `Pievienot spēlētāju (${players.length}/10)` : 'Maksimums 10 spēlētāji'));
+      });
+    add.disabled = players.length >= 10;
     const next = button('Start game', 'Sākt spēli', () => {
       const filled = players.filter(player => player.name.trim()).map(player => ({ ...player, name: player.name.trim() }));
       if (filled.length < 2) {
         error.replaceChildren(label('Enter at least two names.', 'Ierakstiet vismaz divus vārdus.'));
         return;
       }
-      if (filled.some(player => !nameFits(player.name))) {
+      if (filled.some(player => !validName(player.name))) {
         error.replaceChildren(nameError());
         return;
       }
@@ -131,20 +159,22 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
     }, 'primary');
     const actions = document.createElement('div');
     actions.className = 'actions';
-    actions.append(next);
+    actions.append(add, next);
+    body.append(text('h2', 'Add players', 'Pievienojiet spēlētājus'));
+    body.append(text('p', 'Enter 2–10 names. Long names wrap; they are not rejected for their visual width.', 'Ievadiet 2–10 vārdus. Garie vārdi tiek aplauzti, nevis noraidīti to platuma dēļ.'));
     body.append(heading, list, error, actions);
   }
 
   function showSettings(): void {
-    const body = shell('', '');
-    const subtitle = root.querySelector('.subtitle');
-    subtitle?.remove();
+    const body = shell('Choose the way your group will play.', 'Izvēlieties, kā spēlēs jūsu grupa.');
     const choices = document.createElement('div');
     choices.className = 'competition';
+    body.append(text('h2', 'Choose how to play', 'Izvēlieties spēles veidu'));
+    body.append(text('p', 'Play individually, or choose a listed team count. Every team has at least two players; the next screen lets you name each team.', 'Spēlējiet individuāli vai izvēlieties norādīto komandu skaitu. Katrā komandā ir vismaz divi spēlētāji; nākamajā ekrānā varēsiet tās nosaukt.'));
     const counts = [0, ...validTeamCounts(players.length)];
     for (const count of counts) {
-      const option = button(count === 0 ? 'Everyone for themselves' : `${count} teams`,
-        count === 0 ? 'Katrs par sevi' : `${count} komandas`, () => { teamCount = count; makeLineup(); }, 'primary');
+      const option = button(count === 0 ? 'Individual play' : `${count} teams of ${Math.floor(players.length / count)}–${Math.ceil(players.length / count)}`,
+        count === 0 ? 'Individuāli' : `${count} komandas pa ${Math.floor(players.length / count)}–${Math.ceil(players.length / count)}`, () => { teamCount = count; makeLineup(); }, 'primary');
       choices.append(option);
     }
     body.append(choices);
@@ -167,7 +197,7 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
   function startLineup(): void {
     onStart(lineup.map((party, index) => ({
       id: `party-${index}`, name: party.name.trim(), symbol: party.symbol, members: party.members, score: 0,
-    })), 'round-robin');
+    })), 'round-robin', language);
   }
 
   function showLineup(): void {
@@ -208,7 +238,7 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
         input.setAttribute('aria-label', `Team name ${index + 1}, komandas nosaukums ${index + 1}`);
         input.addEventListener('input', () => {
           party.name = input.value;
-          if (lineup.some(item => !nameFits(item.name))) error.replaceChildren(nameError());
+          if (lineup.some(item => !validName(item.name))) error.replaceChildren(nameError());
           else error.replaceChildren();
         });
         group.append(number, input);
@@ -219,7 +249,7 @@ export function showSetup(root: HTMLElement, onStart: (parties: Party[], mode: M
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(button("Let's go!", 'Aiziet!', () => {
-      if (lineup.some(party => !nameFits(party.name))) {
+      if (lineup.some(party => !validName(party.name))) {
         error.replaceChildren(nameError());
         return;
       }

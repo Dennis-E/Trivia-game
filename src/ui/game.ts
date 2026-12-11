@@ -1,9 +1,10 @@
 import { rankings, transition } from '../game/game.ts';
-import type { Action, GameState } from '../game/types.ts';
+import type { Action, GameState, LanguagePreference } from '../game/types.ts';
 import type { AnswerField, Card, ImageClue, LocalizedText } from '../content/types.ts';
 import type { Content } from '../content/validate.ts';
-import { bilingual, label } from './text.ts';
+import { bilingual, label, setLanguagePreference } from './text.ts';
 import { colors } from './colors.ts';
+import { openModal } from './dialog.ts';
 
 const positions = [[1, 1], [1, 2], [1, 3], [1, 4], [2, 4], [3, 4], [3, 3], [3, 2], [3, 1], [2, 1]] as const;
 
@@ -20,17 +21,67 @@ function text(tag: 'p' | 'h1' | 'h2' | 'strong', en: string, lv: string, classNa
   return element;
 }
 
-export function showGame(root: HTMLElement, initial: GameState, content: Content, onRematch: (game: GameState) => void, announceStart = false): void {
+export interface GameCallbacks {
+  onRematch: (game: GameState) => void;
+  onNewGame: () => void;
+  onChange: (game: GameState, content: Content, language: LanguagePreference) => { en: string; lv: string } | void;
+  initialWarning?: { en: string; lv: string };
+}
+
+export function showGame(
+  root: HTMLElement,
+  initial: GameState,
+  content: Content,
+  callbacks: GameCallbacks,
+  initialLanguage: LanguagePreference = 'both',
+  announceStart = false,
+): void {
   let game = initial;
+  let language = initialLanguage;
   let errorMessage = '';
+  let feedback: { en: string; lv: string } | null = null;
+  let storageWarning: { en: string; lv: string } | null = callbacks.initialWarning ?? null;
+  setLanguagePreference(language);
   const cardMap = new Map(content.cards.map(card => [card.id, card]));
   function act(action: Action, revision: number): void {
     try {
+      const previous = game;
       const next = transition(game, action, revision);
       game = next;
       errorMessage = '';
+      if (action.type === 'judge' || action.type === 'pass') {
+        const answering = previous.card && previous.parties.find(party => party.id === previous.card?.current);
+        const nextParty = game.card && game.parties.find(party => party.id === game.card?.current);
+        const outcome = action.type === 'pass'
+          ? 'passed and banked their at-risk points'
+          : action.correct ? game.phase === 'summary' ? 'answered correctly and earned a point' : 'answered correctly and earned an at-risk point'
+            : 'answered incorrectly and lost their at-risk points';
+        const outcomeLv = action.type === 'pass'
+          ? 'pasēja un saglabāja riskam pakļautos punktus'
+          : action.correct ? game.phase === 'summary' ? 'atbildēja pareizi un nopelnīja punktu'
+            : 'atbildēja pareizi un nopelnīja punktu, kas vēl ir riskā'
+            : 'atbildēja nepareizi un zaudēja riskam pakļautos punktus';
+        const suffix = game.phase === 'summary'
+          ? { en: 'The card is complete.', lv: 'Kartīte ir pabeigta.' }
+          : nextParty ? { en: `Next turn: ${nextParty.name}.`, lv: `Nākamais gājiens: ${nextParty.name}.` }
+            : { en: '', lv: '' };
+        feedback = {
+          en: `${answering?.name ?? ''} ${outcome}. ${suffix.en}`.trim(),
+          lv: `${answering?.name ?? ''} ${outcomeLv}. ${suffix.lv}`.trim(),
+        };
+      } else if (action.type === 'next-card' && previous.phase === 'summary') {
+        const oldRound = Math.floor(previous.choice / previous.parties.length) + 1;
+        const newRound = Math.floor(game.choice / game.parties.length) + 1;
+        feedback = game.phase === 'finished'
+          ? { en: 'All three rounds are complete.', lv: 'Visas trīs kārtas ir pabeigtas.' }
+          : newRound !== oldRound
+            ? { en: `Round ${oldRound} is complete. Round ${newRound} begins.`, lv: `${oldRound}. kārta pabeigta. Sākas ${newRound}. kārta.` }
+            : null;
+      } else feedback = null;
+      storageWarning = callbacks.onChange(game, content, language) ?? null;
       render();
       const selector = game.phase === 'revealed' ? '.start-overlay .primary' :
+        game.phase === 'selected' ? '.game-panel .primary' :
         game.phase === 'finished' ? '.start-overlay .primary' :
         game.phase === 'select' ? '.field-button:not(:disabled)' :
         game.phase === 'wall' ? '.tile' : '.game-panel .primary';
@@ -53,12 +104,18 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
 
   function scores(): HTMLElement {
     const list = node('div', '', 'score-list');
-    list.setAttribute('aria-label', 'Scores, punkti');
+    list.setAttribute('aria-label', 'Banked and at-risk scores, drošie un riskam pakļautie punkti');
     for (const [index, party] of game.parties.entries()) {
       const item = node('div', '', 'score-item');
       item.style.backgroundColor = colors[party.color ?? index] ?? colors[0] ?? '#fff';
       item.append(node('span', party.symbol ?? '✦', 'score-avatar'), node('strong', party.name, 'score-name'));
-      item.append(node('span', String(party.score + (game.card?.provisional[party.id] ?? 0)), 'score-number'));
+      const values = node('span', '', 'score-values');
+      const banked = node('span', '', 'score-banked');
+      banked.append(label('Banked', 'Drošie'), node('strong', String(party.score)));
+      const atRisk = node('span', '', 'score-risk');
+      atRisk.append(label('At risk', 'Riskā'), node('strong', String(game.card?.provisional[party.id] ?? 0)));
+      values.append(banked, atRisk);
+      item.append(values);
       list.append(item);
     }
     return list;
@@ -111,46 +168,14 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
 
   function previewPicture(field: AnswerField, trigger: HTMLButtonElement): void {
     if (!field.image) throw new Error('Image clue is missing.');
-    const background = Array.from(root.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
-    background.forEach(child => { child.inert = true; });
-    const backdrop = node('div', '', 'start-overlay');
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-label', 'Picture clue, attēla norāde');
-    const dialog = node('div', '', 'start-dialog picture-dialog');
+    const modal = openModal(root, { label: 'Picture clue, attēla norāde', trigger, dismissible: true, className: 'picture-overlay' });
+    modal.dialog.classList.add('picture-dialog');
     const close = node('button', '', 'primary');
     close.type = 'button';
     close.append(label('Close', 'Aizvērt'));
-    function dismiss(): void {
-      backdrop.removeEventListener('keydown', onKey);
-      background.forEach(child => { child.inert = false; });
-      backdrop.remove();
-      trigger.focus();
-    }
-    function onKey(event: KeyboardEvent): void {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        dismiss();
-      } else if (event.key === 'Tab') {
-        const focusable = Array.from(backdrop.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], summary, [tabindex]:not([tabindex="-1"])'))
-          .filter(element => element.getClientRects().length > 0);
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first && last) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last && first) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    }
-    close.addEventListener('click', dismiss);
-    backdrop.addEventListener('keydown', onKey);
-    dialog.append(picture(field.image), bilingual(field.hint), credits(field.image, true), close);
-    backdrop.append(dialog);
-    root.append(backdrop);
-    close.focus();
+    close.addEventListener('click', modal.close);
+    modal.dialog.append(picture(field.image), bilingual(field.hint), credits(field.image, true), close);
+    modal.focus();
   }
 
   function answerInfo(field: AnswerField): HTMLElement {
@@ -171,26 +196,15 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
   }
 
   function reviewAnswer(field: AnswerField, trigger: HTMLButtonElement): void {
-    const background = Array.from(root.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
-    background.forEach(child => { child.inert = true; });
-    const overlay = node('div', '', 'start-overlay');
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-label', 'Review answer, apskatīt atbildi');
-    const dialog = node('div', '', 'start-dialog');
-    if (field.image) dialog.append(picture(field.image));
-    dialog.append(bilingual(field.hint), answerInfo(field));
+    const modal = openModal(root, { label: 'Review answer, apskatīt atbildi', trigger, dismissible: true });
+    if (field.image) modal.dialog.append(picture(field.image));
+    modal.dialog.append(bilingual(field.hint), answerInfo(field));
     const close = node('button', '', 'primary');
     close.type = 'button';
     close.append(label('Close', 'Aizvērt'));
-    close.addEventListener('click', () => {
-      background.forEach(child => { child.inert = false; });
-      overlay.remove();
-      trigger.focus();
-    });
-    dialog.append(close);
-    overlay.append(dialog);
-    root.append(overlay);
-    close.focus();
+    close.addEventListener('click', modal.close);
+    modal.dialog.append(close);
+    modal.focus();
   }
 
   function wall(container: HTMLElement): void {
@@ -222,13 +236,16 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
         const card = content.cards.find(item => item.categoryId === category.id && item.difficultyId === difficulty.id);
         if (!card) throw new Error('Card position is missing.');
         const stars = '★'.repeat(levelIndex + 1) + '☆'.repeat(4 - levelIndex);
+        const description = node('span', '', 'tile-description');
+        description.append(bilingual(category.name), bilingual(difficulty.name));
         if (game.usedCards.includes(card.id)) {
-          const used = node('div', `${stars} ✓`, 'tile-used');
+          const used = node('div', '', 'tile-used');
+          used.append(node('span', `${stars} ✓`, 'tile-stars'), description);
           used.setAttribute('aria-label', `${category.name.en}, ${difficulty.name.en}, played; ${category.name.lv}, ${difficulty.name.lv}, izspēlēts`);
           grid.append(used);
         } else {
           const tile = action('Choose', 'Izvēlēties', { type: 'choose-card', cardId: card.id, fields: card.fields.map(field => field.id) }, 'tile');
-          tile.textContent = stars;
+          tile.replaceChildren(node('span', stars, 'tile-stars'), description);
           tile.setAttribute('aria-label', `${category.name.en}, ${difficulty.name.en}; ${category.name.lv}, ${difficulty.name.lv}`);
           grid.append(tile);
         }
@@ -258,7 +275,16 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
     }
     const controls = node('div', '', 'card-controls');
     if (game.phase === 'select') controls.append(action('Pass and bank', 'Pasēt un saglabāt punktus', { type: 'pass' }));
+    else if (game.phase === 'selected') {
+      controls.append(text('p', 'Agree on your answer and say it aloud before revealing.', 'Vienojieties par atbildi un pasakiet to skaļi, pirms atklājat.', 'answer-instruction'));
+      controls.append(action('Reveal answer', 'Atklāt atbildi', { type: 'reveal-answer' }, 'primary'));
+      controls.append(action('Choose a different clue', 'Izvēlēties citu norādi', { type: 'return-to-selection' }));
+    }
     else if (game.phase === 'summary') controls.append(action('Continue', 'Turpināt', { type: 'next-card' }, 'primary'));
+    if (game.phase === 'select') {
+      const passNote = text('p', 'Pass banks your current at-risk points and ends your turn on this card.', 'Pasējot, riskam pakļautie punkti tiek saglabāti un jūsu kārta šajā kartītē beidzas.', 'action-explanation');
+      controls.append(passNote);
+    }
     container.append(controls);
     const scroll = node('div', '', 'ring-scroll');
     scroll.tabIndex = 0;
@@ -314,29 +340,79 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
     container.append(scroll);
   }
 
-  function overlay(title: string, lv: string): HTMLElement {
-    Array.from(root.children).forEach(child => {
-      if (child instanceof HTMLElement) child.inert = true;
+  function overlay(title: string, lv: string, dismissible = false, trigger?: HTMLElement | null): ReturnType<typeof openModal> {
+    const options = { label: `${title}, ${lv}`, dismissible, ...(trigger === undefined ? {} : { trigger }) };
+    return openModal(root, options);
+  }
+
+  function languageControl(): HTMLElement {
+    const wrapper = node('label', '', 'language-choice');
+    wrapper.append(label('Language', 'Valoda'));
+    const select = node('select');
+    select.setAttribute('aria-label', 'Language, valoda');
+    for (const [value, name] of [
+      ['en', 'English / Angļu'],
+      ['lv', 'Latvian / Latviešu'],
+      ['both', 'Both / Abas'],
+    ] as const) {
+      const option = node('option', name);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = language;
+    select.addEventListener('change', () => {
+      language = select.value as LanguagePreference;
+      setLanguagePreference(language);
+      storageWarning = callbacks.onChange(game, content, language) ?? null;
+      const notice = root.querySelector<HTMLElement>('.storage-warning');
+      notice?.replaceChildren(storageWarning ? label(storageWarning.en, storageWarning.lv) : document.createTextNode(''));
     });
-    const backdrop = node('div', '', 'start-overlay');
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-label', `${title}, ${lv}`);
-    const dialog = node('div', '', 'start-dialog');
-    backdrop.append(dialog);
-    root.append(backdrop);
-    return dialog;
+    wrapper.append(select);
+    return wrapper;
+  }
+
+  function newGameAction(trigger: HTMLButtonElement): void {
+    const modal = overlay('Start a new game', 'Sākt jaunu spēli', true, trigger);
+    modal.dialog.append(text('h2', 'Discard this game?', 'Vai atmest šo spēli?'));
+    modal.dialog.append(text('p', 'Your current progress will be replaced only after you confirm.', 'Pašreizējais progress tiks aizstāts tikai pēc apstiprinājuma.'));
+    const actions = node('div', '', 'actions');
+    const cancel = node('button', '', 'secondary');
+    cancel.type = 'button';
+    cancel.append(label('Keep playing', 'Turpināt spēli'));
+    cancel.addEventListener('click', modal.close);
+    const confirm = node('button', '', 'primary');
+    confirm.type = 'button';
+    confirm.append(label('Discard and start new game', 'Atmest un sākt jaunu spēli'));
+    confirm.addEventListener('click', () => {
+      modal.close();
+      callbacks.onNewGame();
+    });
+    actions.append(cancel, confirm);
+    modal.dialog.append(actions);
+    modal.focus();
   }
 
   function render(): void {
     root.replaceChildren();
     const header = node('header', '', 'game-header');
-    header.append(node('h1', 'Best game ever'));
+    const brand = node('h1', '');
+    brand.append(label('Trivia Party', 'Viktorīnas ballīte'));
+    header.append(brand, languageControl());
+    const newGame = node('button', '', 'secondary new-game');
+    newGame.type = 'button';
+    newGame.append(label('New game', 'Jauna spēle'));
+    newGame.addEventListener('click', () => newGameAction(newGame));
+    if (game.phase !== 'finished') header.append(newGame);
     header.append(scores());
     const panel = node('section', '', 'panel game-panel');
     const alert = node('p', '', 'error');
     alert.setAttribute('role', 'alert');
     if (errorMessage) alert.append(label(errorMessage, errorMessage));
     panel.append(alert);
+    const storage = node('p', '', 'storage-warning');
+    storage.setAttribute('role', 'status');
+    if (storageWarning) storage.append(label(storageWarning.en, storageWarning.lv));
+    panel.append(storage);
     if (game.phase === 'wall') wall(panel);
     else if (game.phase === 'finished') {
       panel.append(text('h1', 'Game over', 'Spēle galā'));
@@ -346,22 +422,32 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
       activeCard(panel, card);
     }
     root.append(header, panel);
+    if (feedback) {
+      const status = node('p', '', 'feedback');
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.append(label(feedback.en, feedback.lv));
+      root.append(status);
+    }
     if (game.phase === 'revealed') {
       const card = game.card && cardMap.get(game.card.cardId);
       const selected = card?.fields.find(field => field.id === game.card?.selectedField);
       if (!selected) throw new Error('Selected answer is unavailable.');
-      const dialog = overlay('Answer', 'Atbilde');
+      const modal = overlay('Answer', 'Atbilde', false);
       const alert = node('p', '', 'error');
       alert.setAttribute('role', 'alert');
       const actions = node('div', '', 'actions');
       actions.append(action('Correct', 'Pareizi', { type: 'judge', correct: true }, 'primary'));
       actions.append(action('Wrong', 'Nepareizi', { type: 'judge', correct: false }));
-      if (selected.image) dialog.append(picture(selected.image));
-      dialog.append(bilingual(selected.hint), answerInfo(selected), alert, actions);
+      modal.dialog.append(text('p', 'The group judges spoken answers: Correct adds one point at risk; Wrong loses this party’s at-risk points and ends its turn on this card.', 'Grupa vērtē mutiskās atbildes: “Pareizi” pievieno riskam pakļautu punktu; “Nepareizi” atņem šīs komandas riskam pakļautos punktus un beidz tās kārtu.', 'action-explanation'));
+      if (selected.image) modal.dialog.append(picture(selected.image));
+      modal.dialog.append(bilingual(selected.hint), answerInfo(selected), alert, actions);
+      modal.dialog.append(action('Return to clue board without scoring', 'Atgriezties pie norāžu laukuma bez punktiem', { type: 'return-to-selection' }));
+      modal.focus();
     } else if (game.phase === 'finished') {
-      const dialog = overlay('Game over', 'Spēle galā');
-      dialog.classList.add('result-dialog');
-      dialog.append(text('h1', 'Game over', 'Spēle galā'));
+      const modal = overlay('Game over', 'Spēle galā', false);
+      modal.dialog.classList.add('result-dialog');
+      modal.dialog.append(text('h1', 'Game over', 'Spēle galā'));
       const places = node('div', '', 'podium');
       const ranked = rankings(game.parties).filter(item => item.rank <= 3).sort((a, b) => a.rank - b.rank);
       for (const { party, rank } of ranked) {
@@ -370,41 +456,26 @@ export function showGame(root: HTMLElement, initial: GameState, content: Content
         place.append(node('strong', `${rank}. ${party.symbol ?? '✦'} ${party.name}`), node('span', String(party.score)));
         places.append(place);
       }
-      dialog.append(places);
       const rematch = node('button', '', 'primary');
       rematch.type = 'button';
       rematch.append(label('Rematch', 'Atkārtota spēle'));
-      rematch.addEventListener('click', () => {
-        onRematch(game);
-      });
-      dialog.append(rematch);
+      rematch.addEventListener('click', () => callbacks.onRematch(game));
+      modal.dialog.append(places, rematch);
+      modal.focus();
     }
   }
   render();
   if (announceStart) {
     const starter = game.parties[game.choice % game.parties.length];
     if (!starter) throw new Error('Starting party not found.');
-    const view = document.createElement('div');
-    view.className = 'game-view';
-    view.append(...Array.from(root.childNodes));
-    view.inert = true;
-    const overlay = node('div', '', 'start-overlay');
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-label', 'Starting player, sāk pirmais');
-    const dialog = node('div', '', 'start-dialog');
-    dialog.append(text('h2', 'Starting player', 'Sāk pirmais'));
-    dialog.append(node('strong', `${starter.symbol ?? '✦'} ${starter.name}`));
+    const modal = overlay('Starting player', 'Sāk pirmais', true, root.querySelector<HTMLElement>('.tile'));
+    modal.dialog.append(text('h2', 'Starting player', 'Sāk pirmais'));
+    modal.dialog.append(node('strong', `${starter.symbol ?? '✦'} ${starter.name}`));
     const confirm = node('button', '', 'primary');
     confirm.type = 'button';
     confirm.append(label("Let's go!", 'Aiziet!'));
-    confirm.addEventListener('click', () => {
-      view.inert = false;
-      overlay.remove();
-      root.querySelector<HTMLButtonElement>('.tile')?.focus();
-    });
-    dialog.append(confirm);
-    overlay.append(dialog);
-    root.replaceChildren(view, overlay);
-    confirm.focus();
+    confirm.addEventListener('click', modal.close);
+    modal.dialog.append(confirm);
+    modal.focus();
   }
 }
